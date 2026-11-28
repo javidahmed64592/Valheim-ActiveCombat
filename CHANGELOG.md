@@ -1,12 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
-- If a game update breaks part of the mod, only that part turns off and the rest keeps working: each change listed in the README (such as instant gear changes, food regen, adrenaline, the mana shield or the level curve) turns off on its own and goes back to vanilla. The log says which part is off, in one line.
-- New `DisabledFeatures` setting under `[Debug]`, for testing: turns parts of the mod off by name.
-- You can attack out of a roll instead of waiting for the whole roll to finish (about 0.9 seconds). Once the tumble ends (about 0.5 seconds in) you can attack after a wait that shrinks with Dodge skill: 0.2 seconds at skill 0, none at 100. The roll's invulnerability is unchanged. Settings: `Dodge.AttackOutOfRoll` and `Dodge.AttackDelay`.
-- Fixed a vanilla bug where pressing roll just after attack let the attack cut the roll short, losing its invulnerability. It was easiest with fast weapons like swords and spears. The roll now waits for that attack and comes straight after it.
-- Both can turn off on their own after a game update ("Attack out of a roll", "Roll waits for a started attack").
+- **Attack out of a roll:** you no longer wait for the whole roll (about 0.9 seconds) to attack. Once the tumble ends, about 0.5 seconds in, you can attack after a wait that shrinks with Dodge skill: 0.2 seconds at skill 0, none at 100. The roll's invulnerability is unchanged. Settings: `Dodge.AttackOutOfRoll` and `Dodge.AttackDelay`.
+- **Fixed** a vanilla bug where pressing roll just after attacking let the attack cut the roll short and lose its invulnerability, most easily with fast weapons like swords and spears. The roll now waits for the attack and comes straight after it.
+- **Safer after game updates:** if an update breaks one of the changes listed in the README (such as instant gear changes, food regen or the level curve), only that change turns off and goes back to vanilla, and the log says which, in one line.
+- **Debug setting:** the new `DisabledFeatures` setting under `[Debug]` turns parts of the mod off by name, for testing.
 - Updated Jotunn to 2.30.3.
 
 ## 0.2.1
