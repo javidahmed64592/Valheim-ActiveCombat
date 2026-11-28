@@ -22,6 +22,22 @@ Combat stays just as dangerous, but you spend less time waiting on your stamina 
 
 - You slide along creatures and other players you run into instead of sticking to them, so one slightly in your way can no longer hold you in place on a slope.
 
+## Movesets
+
+What you're doing when you attack picks a different attack from your weapon's moveset:
+
+| Context | When |
+| ------- | ---- |
+| Sprint  | Attacking while sprinting. |
+| Roll    | Attacking out of a roll, or within 0.4 seconds of one. |
+| Jump    | Attacking in the air. |
+| Plunge  | Attacking while falling from 2.5 metres or more; it hits harder the further you fall. |
+| Counter | Attacking within a second of a perfect block. |
+
+Each weapon class (fists, knives, dual knives, swords, greatswords, axes, dual axes, battleaxes, maces, sledges, spears and atgeirs) has its own attack for each context, made from the game's attack animations: a sword thrusts when you sprint and slams down when you plunge, a mace plunge shakes the ground around you, and an atgeir sprint sweeps all around. Light weapons have cheap sprint and roll attacks; heavy weapons hit hardest from a plunge. Sprint and roll attacks cost more stamina in heavy armour and less in light armour. Your secondary attack is always the weapon's own.
+
+Every moveset is a line in the config under `[Moveset.<class>]`, such as `Sprint = anim=sword_secondary; damage=1.5; stamina=1.2; angle=30`, so you can change them; `activecombat_reload` in the console loads the changes without restarting.
+
 ## Stamina and Eitr
 
 - Stamina starts regenerating after half the vanilla delay.

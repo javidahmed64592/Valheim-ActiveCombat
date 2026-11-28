@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Movesets:** what you're doing when you attack picks a different attack for your weapon class: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each weapon class has its own, set under `[Moveset.<class>]` in the config. Sprint and roll attacks cost more stamina in heavy armour and less in light. Console: `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` reloads the config.
+
 ## 0.3.0
 
 - **Attack out of a roll:** you no longer wait for the whole roll (about 0.9 seconds) to attack. Once the tumble ends, about 0.5 seconds in, you can attack after a wait that shrinks with Dodge skill: 0.2 seconds at skill 0, none at 100. The roll's invulnerability is unchanged. Settings: `Dodge.AttackOutOfRoll` and `Dodge.AttackDelay`.
