@@ -14,6 +14,15 @@ internal static class DodgeRoll
     /// <summary>Without it, you wait for the whole roll to finish before attacking, as in vanilla.</summary>
     public const string Feature = "Attack out of a roll";
 
+    /// <summary>Without it, a roll can start just after an attack and be cut short by that attack, as in vanilla.</summary>
+    public const string StartedAttackFeature = "Roll waits for a started attack";
+
+    /// <summary>
+    /// How long a started attack can wait for its animation before a roll goes ahead anyway, so a swing that never
+    /// plays can't stop you rolling.
+    /// </summary>
+    private const float StartedAttackWait = 0.5f;
+
     /// <summary>
     /// Seconds into the roll when the tumble ends and you're back on your feet. The invulnerability ends at about 0.41.
     /// </summary>
@@ -59,5 +68,22 @@ internal static class DodgeRoll
 
         float ready = TumbleEnd + (CombatConfig.RollAttackDelay.Value * (1f - player.GetSkillFactor(Skills.SkillType.Dodge)));
         return state.normalizedTime * RollLength < ready;
+    }
+
+    /// <summary>
+    /// In place of <c>InAttack()</c> where a roll checks it. The game counts you as attacking only once the swing's
+    /// animation has begun, but an attack started in the last moments of another animation waits for it to finish.
+    /// A roll started in that gap plays first, then the waiting swing cuts it short and you lose its invulnerability.
+    /// So a roll also waits for an attack that has started but not begun to play, and comes straight after it.
+    /// </summary>
+    public static bool BlocksRoll(Character character)
+    {
+        return character.InAttack()
+            || (character is Humanoid humanoid
+            && SafePatcher.IsOn(StartedAttackFeature)
+            && humanoid.m_currentAttack is Attack attack
+            && !attack.IsDone()
+            && !attack.m_wasInAttack
+            && attack.m_time < StartedAttackWait);
     }
 }
