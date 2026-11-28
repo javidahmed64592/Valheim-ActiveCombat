@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Weight classes:** greatswords now slow you by 10% (5% in vanilla, though they weigh as much as sledges), every battleaxe and sledge by 15% (Deep North ones were 20%), and bucklers by 2% (5%, the same as round shields). Everything else is unchanged. Setting: `Movement.WeightClasses`.
+
 ## 0.3.0
 
 - **Attack out of a roll:** you no longer wait for the whole roll (about 0.9 seconds) to attack. Once the tumble ends, about 0.5 seconds in, you can attack after a wait that shrinks with Dodge skill: 0.2 seconds at skill 0, none at 100. The roll's invulnerability is unchanged. Settings: `Dodge.AttackOutOfRoll` and `Dodge.AttackDelay`.
