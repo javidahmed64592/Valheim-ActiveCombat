@@ -78,10 +78,10 @@ internal static class CombatConfig
                 null, Synced()));
 
         AttackOutOfRoll = config.Bind("Dodge", "AttackOutOfRoll", true,
-            new ConfigDescription("You can attack shortly after a roll's invulnerability ends (about 0.4 seconds in), cutting its recovery short; see Dodge.AttackDelay. Vanilla makes you wait for the whole roll to finish, about 0.9 seconds. (Synced with server)",
+            new ConfigDescription("You can attack shortly after a roll's tumble ends (about 0.5 seconds in), cutting its recovery short; see Dodge.AttackDelay. Vanilla makes you wait for the whole roll to finish, about 0.9 seconds. (Synced with server)",
                 null, Synced()));
         RollAttackDelay = config.Bind("Dodge", "AttackDelay", 0.2f,
-            new ConfigDescription("How long after a roll's invulnerability ends you must wait to attack, in seconds, at Dodge skill 0. It shrinks with your skill and is gone at 100, so you can attack the moment the invulnerability ends. (Synced with server)",
+            new ConfigDescription("How long after a roll's tumble ends you must wait to attack, in seconds, at Dodge skill 0. It shrinks with your skill and is gone at 100, so you can attack as soon as you're back on your feet. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 0.5f), Synced()));
 
         StaminaRegenDelayMultiplier = config.Bind("Stamina", "RegenDelayMultiplier", 0.5f,

@@ -5,52 +5,59 @@ using UnityEngine;
 namespace ActiveCombat.Movement;
 
 /// <summary>
-/// The roll's timing. Vanilla's roll is invulnerable for about its first 0.4 seconds, then plays a recovery that lasts
-/// about half a second more, during which you can't attack. Here an attack can start a short while after the
-/// invulnerability ends, and that wait shrinks with Dodge skill until, at 100, you can attack the moment it ends.
+/// The roll's timing. Vanilla's roll is invulnerable for about its first 0.4 seconds and its tumble ends at about 0.53
+/// seconds, but you can't attack until its recovery is over too, at about 0.9 seconds. Here an attack can start a
+/// short while after the tumble, and that wait shrinks with Dodge skill until, at 100, you can attack as it ends.
 /// </summary>
 internal static class DodgeRoll
 {
     /// <summary>Without it, you wait for the whole roll to finish before attacking, as in vanilla.</summary>
     public const string Feature = "Attack out of a roll";
 
-    /// <summary>When an attack can start, in game time, once the current roll's invulnerability has ended.</summary>
-    private static float _attackFrom;
+    /// <summary>
+    /// Seconds into the roll when the tumble ends and you're back on your feet. The invulnerability ends at about 0.41.
+    /// </summary>
+    private const float TumbleEnd = 0.53f;
 
-    /// <summary>Whether the roll was invulnerable after the last update.</summary>
-    private static bool _wasInvincible;
+    /// <summary>The roll animation's length in seconds: its 1.5 second clip plays at 1.7 times speed.</summary>
+    private const float RollLength = 1.5f / 1.7f;
+
+    private static readonly int DodgeTag = Animator.StringToHash("dodge");
 
     /// <summary>
     /// In place of <c>InDodge()</c> where an attack checks it: the roll only blocks an attack until the wait after its
-    /// invulnerability is over.
+    /// tumble is over. That is read from the roll animation itself, so an attack can't slip in early while it's only
+    /// starting or after an earlier roll was cut short.
     /// </summary>
     public static bool BlocksAttack(Character character)
     {
-        return character.InDodge()
-            && !(character is Player player
-                && player == Player.m_localPlayer
-                && CombatConfig.AttackOutOfRoll.Value
-                && SafePatcher.IsOn(Feature)
-                && !player.m_dodgeInvincible
-                && !_wasInvincible
-                && Time.time >= _attackFrom);
-    }
-
-    /// <summary>After vanilla updates the roll: when its invulnerability ends, the wait before an attack starts.</summary>
-    public static void AfterUpdate(Player player)
-    {
-        if (player != Player.m_localPlayer)
+        if (!character.InDodge())
         {
-            return;
+            return false;
         }
 
-        bool invincible = player.m_dodgeInvincible;
-        if (_wasInvincible && !invincible)
+        if (character is not Player player
+            || player != Player.m_localPlayer
+            || !CombatConfig.AttackOutOfRoll.Value
+            || !SafePatcher.IsOn(Feature)
+            || player.m_dodgeInvincible)
         {
-            float wait = CombatConfig.RollAttackDelay.Value * (1f - player.GetSkillFactor(Skills.SkillType.Dodge));
-            _attackFrom = Time.time + wait;
+            return true;
         }
 
-        _wasInvincible = invincible;
+        Animator animator = player.m_animator;
+        if (animator == null || animator.IsInTransition(0))
+        {
+            return true;
+        }
+
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        if (state.tagHash != DodgeTag)
+        {
+            return true;
+        }
+
+        float ready = TumbleEnd + (CombatConfig.RollAttackDelay.Value * (1f - player.GetSkillFactor(Skills.SkillType.Dodge)));
+        return state.normalizedTime * RollLength < ready;
     }
 }
