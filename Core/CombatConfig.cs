@@ -125,8 +125,8 @@ internal static class CombatConfig
         DualWield = config.Bind("Dual Wield", "Enabled", true,
             new ConfigDescription("A second one-handed sword, axe, mace or knife can go in the left hand: hold the off-hand key while equipping it. The off-hand weapon blocks and parries in place of a shield. Off, the left hand holds only shields and torches, as in vanilla. (Synced with server)",
                 null, Synced()));
-        OffHandModifier = config.Bind("Dual Wield", "OffHandKey", ActiveCombat.DualWield.OffHandModifier.Alt,
-            "Hold while equipping a one-handed weapon (from the inventory or hotbar) to put it in the left hand: Shift, Ctrl or Alt (either side).");
+        OffHandModifier = config.Bind("Dual Wield", "OffHandKey", ActiveCombat.DualWield.OffHandModifier.Ctrl,
+            "Hold while equipping a one-handed weapon (from the inventory or hotbar) to put it in the left hand: Shift, Ctrl or Alt (either side). Alt + right-click is BetterChests' Keep Item.");
 
         StaminaRegenDelayMultiplier = config.Bind("Stamina", "RegenDelayMultiplier", 0.5f,
             new ConfigDescription("Multiplies how long stamina waits after you use it before it starts regenerating. Vanilla waits 1 second; 0 starts straight away. (Synced with server)",

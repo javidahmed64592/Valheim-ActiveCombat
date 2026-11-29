@@ -49,7 +49,7 @@ Console commands for trying them out: `activecombat_anim <animation>` plays any 
 
 ## Dual Wielding
 
-Hold Alt while equipping a one-handed sword, axe, mace or knife to put it in your left hand, next to the one in your right. The off-hand weapon blocks and parries in place of a shield, and you stand and move in a dual-weapon pose. Changing your main weapon keeps it, and it stays in your left hand when you sheathe, draw or load your character. Spears stay main-hand only. The key is `OffHandKey` under `[Dual Wield]`.
+Hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand, next to the one in your right. The off-hand weapon blocks and parries in place of a shield, and you stand and move in a dual-weapon pose. Changing your main weapon keeps it, and it stays in your left hand when you sheathe, draw or load your character. Spears stay main-hand only. The key is `OffHandKey` under `[Dual Wield]`. Ctrl is also crouch, so switching weapons on the hotbar while crouching puts a one-handed weapon in your left hand; equip it again without crouching to move it back.
 
 ## Stamina and Eitr
 

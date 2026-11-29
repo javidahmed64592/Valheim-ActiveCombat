@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Dual wielding:** hold Alt while equipping a one-handed sword, axe, mace or knife to put it in your left hand next to another. It blocks and parries in place of a shield, you stand and move in a dual-weapon pose, and it sheathes on your back where a torch goes. Changing your main weapon keeps it, and it stays in your left hand after loading. Spears stay main-hand only. Settings: `[Dual Wield] Enabled` and `OffHandKey`. `activecombat_testkit` now also gives a second sword, axe, mace and knife.
+- **Dual wielding:** hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand next to another. It blocks and parries in place of a shield, you stand and move in a dual-weapon pose, and it sheathes on your back where a torch goes. Changing your main weapon keeps it, and it stays in your left hand after loading. Spears stay main-hand only. Settings: `[Dual Wield] Enabled` and `OffHandKey`. `activecombat_testkit` now also gives a second sword, axe, mace and knife.
 
 ## 0.4.0
 
