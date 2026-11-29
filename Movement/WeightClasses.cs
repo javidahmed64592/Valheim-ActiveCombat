@@ -2,6 +2,8 @@ using System.Collections.Generic;
 
 using ActiveCombat.Core;
 
+using Jotunn.Managers;
+
 namespace ActiveCombat.Movement;
 
 /// <summary>
@@ -16,18 +18,38 @@ namespace ActiveCombat.Movement;
 /// The items' shared data is changed in place, so the tooltips show the new values and items already in inventories
 /// follow. The vanilla values are kept, so turning the setting off puts them back.
 /// </para>
+/// <para>
+/// It runs from Jotunn's item events rather than patches on ObjectDB: Jotunn wraps every patch on ObjectDB.Awake and
+/// CopyOtherDB to see which mod added which prefabs, and that wrapping reached SafePatcher's shared guard, slowing
+/// every patched method in the mod.
+/// </para>
 /// </summary>
 internal static class WeightClasses
 {
-    /// <summary>Without it, weapons and shields keep their vanilla movement penalties.</summary>
-    public const string Feature = "Weight classes";
-
     private const float Greatsword = -0.10f;
     private const float Massive = -0.15f;
     private const float Buckler = -0.02f;
 
     /// <summary>The vanilla penalty of every item changed, to put back.</summary>
     private static readonly Dictionary<ItemDrop.ItemData.SharedData, float> Vanilla = [];
+
+    /// <summary>Applies the weight classes whenever the game's items are loaded: in the main menu and in each world.</summary>
+    public static void Subscribe()
+    {
+        ItemManager.OnItemsRegisteredFejd += ApplyToCurrent;
+        ItemManager.OnItemsRegistered += ApplyToCurrent;
+    }
+
+    public static void Unsubscribe()
+    {
+        ItemManager.OnItemsRegisteredFejd -= ApplyToCurrent;
+        ItemManager.OnItemsRegistered -= ApplyToCurrent;
+    }
+
+    private static void ApplyToCurrent()
+    {
+        Apply(ObjectDB.instance);
+    }
 
     /// <summary>Applies or removes the weight classes for every item in the object database.</summary>
     public static void Apply(ObjectDB db)
@@ -37,7 +59,7 @@ internal static class WeightClasses
             return;
         }
 
-        bool on = CombatConfig.WeightClasses.Value && SafePatcher.IsOn(Feature);
+        bool on = CombatConfig.WeightClasses.Value;
         foreach (UnityEngine.GameObject prefab in db.m_items)
         {
             ItemDrop.ItemData.SharedData shared = prefab != null ? prefab.GetComponent<ItemDrop>()?.m_itemData?.m_shared : null;
