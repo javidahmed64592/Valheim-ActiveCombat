@@ -37,14 +37,13 @@ What you're doing when you attack picks a different attack from your weapon's mo
 
 Each weapon class (fists, knives, dual knives, swords, greatswords, axes, dual axes, battleaxes, maces, sledges, spears and atgeirs) has its own attack for each context, made from the game's attack animations. A knife or sword lunges with a quick stab when you sprint, a battleaxe follows a roll with its overhead finisher, and an atgeir counters with its final thrust. Plunging attacks hold the top of their swing as you fall and strike as you land. Agile attacks are quick but no stronger than a plain swing, so standing your ground hits harder: a combo's finisher still does double, and a counter after a perfect block does 1.75 times. Sprint and roll attacks cost more stamina in heavy armour and less in light armour. Your secondary attack is always the weapon's own.
 
-Every moveset is a line in the config under `[Moveset.<class>]`, so you can change them, for example `Plunge = anim=swing_sledge; damage=2; stamina=1.5; type=Area; hold`:
+Every moveset attack has its own section in the config, such as `[Moveset.Swords.Sprint]`, with one setting for each part of it:
 
-- `anim` is any player attack animation, combo steps included (`swing_longsword2` is a sword combo's third swing).
-- `damage`, `stamina`, `stagger`, `force` and `range` multiply the weapon's own primary attack.
-- `angle` sets the swing's arc in degrees, and `type` is `Horizontal`, `Vertical` or `Area`.
-- `speed` plays the swing faster or slower, and `windup` the wind-up before it, so an attack can start quickly without a rushed swing.
-- `hold` makes an attack in the air hold the top of its wind-up until you land.
-- An empty line, `none`, or an animation that doesn't exist plays the weapon's own attack, as in vanilla. A typo is logged once.
+- `Animation` is any player attack animation, combo steps included (`swing_longsword2` is a sword combo's third swing). `Weapon` plays the weapon's own attack.
+- `Damage`, `Stamina`, `Stagger`, `Knockback` and `Reach` multiply the weapon's own primary attack.
+- `Arc` sets the swing's arc in degrees, and `HitType` is `Horizontal`, `Vertical` or `Area`.
+- `WindupSpeed` and `SwingSpeed` play the wind-up and the swing faster or slower, so an attack can start quickly without a rushed swing.
+- `HoldUntilLanding` makes an attack in the air hold the top of its wind-up until you land.
 
 Console commands for trying them out: `activecombat_anim <animation>` plays any attack animation with what you're holding (with none, it lists them), `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` loads config changes without restarting.
 

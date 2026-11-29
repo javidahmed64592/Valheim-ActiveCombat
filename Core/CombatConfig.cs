@@ -99,7 +99,7 @@ internal static class CombatConfig
                 new AcceptableValueRange<float>(0f, 0.5f), Synced()));
 
         MovesetsEnabled = config.Bind("Movesets", "Enabled", true,
-            new ConfigDescription("What you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each is set per weapon class under [Moveset.<class>]. Off, every attack is the weapon's own. (Synced with server)",
+            new ConfigDescription("What you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each attack has its own section, such as [Moveset.Swords.Sprint]. Off, every attack is the weapon's own. (Synced with server)",
                 null, Synced()));
         RollWindow = config.Bind("Movesets", "RollWindow", 0.4f,
             new ConfigDescription("Seconds after a roll that an attack still counts as a roll attack. (Synced with server)",

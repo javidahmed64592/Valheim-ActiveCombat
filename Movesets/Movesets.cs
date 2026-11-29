@@ -1,8 +1,12 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using ActiveCombat.Core;
 
 using BepInEx.Configuration;
+
+using HarmonyLib;
 
 using UnityEngine;
 
@@ -13,7 +17,7 @@ namespace ActiveCombat.Movesets;
 /// Context attacks: what you were doing when you attacked picks a different attack from your weapon class's moveset.
 /// Sprinting, rolling, jumping, plunging from a height and countering a perfect block each have their own. Each one is
 /// the weapon's primary attack with another of the game's attack animations and its own damage, stamina and reach,
-/// set per weapon class and context in the config (see <see cref="MovesetEntry"/>), so combinations can be tried in
+/// set per weapon class and context in its own config section (see <see cref="MovesetSettings"/>), so combinations can be tried in
 /// game and reloaded without a rebuild.
 /// </para>
 /// <para>
@@ -42,130 +46,154 @@ internal static class Movesets
     /// hit twice (dual axes) do half per hit. Stamina is relative to the primary attack too.
     /// </para>
     /// </summary>
-    private static readonly Dictionary<WeaponClass, string[]> Defaults = new()
+    private static readonly Dictionary<WeaponClass, MovesetEntry[]> Defaults = new()
     {
         // Sprint, Roll, Jump, Plunge, Counter
         [WeaponClass.Fists] =
         [
-            "anim=dual_knives_secondary; damage=1; stamina=1; stagger=2; force=2",
-            "anim=unarmed_attack1; damage=0.9; stamina=0.8; speed=1.15",
-            "anim=unarmed_kick; damage=1; stamina=1; stagger=2; speed=1.3",
-            "anim=unarmed_kick; damage=1.3; stamina=1.2; stagger=3; force=3; windup=1.3; hold",
-            "anim=unarmed_attack1; damage=1.75; stamina=0.8; stagger=2; speed=1.2",
+            new("dual_knives_secondary") { Damage = 1f, Stamina = 1f, Stagger = 2f, Force = 2f },
+            new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.15f, Speed = 1.15f },
+            new("unarmed_kick") { Damage = 1f, Stamina = 1f, Stagger = 2f, Windup = 1.3f, Speed = 1.3f },
+            new("unarmed_kick") { Damage = 1.3f, Stamina = 1.2f, Stagger = 3f, Force = 3f, Windup = 1.3f, Hold = true },
+            new("unarmed_attack1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f },
         ],
         [WeaponClass.Knives] =
         [
-            "anim=knife_stab2; damage=1; stamina=1; range=1.2",
-            "anim=knife_stab2; damage=0.9; stamina=0.8; speed=1.25",
-            "anim=knife_secondary; damage=1; stamina=1; windup=1.8",
-            "anim=knife_secondary; damage=1.3; stamina=1.2; windup=1.8; hold",
-            "anim=knife_stab2; damage=1.75; stamina=1; speed=1.25",
+            new("knife_stab2") { Damage = 1f, Stamina = 1f, Range = 1.2f },
+            new("knife_stab2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.25f, Speed = 1.25f },
+            new("knife_secondary") { Damage = 1f, Stamina = 1f, Windup = 1.8f },
+            new("knife_secondary") { Damage = 1.3f, Stamina = 1.2f, Windup = 1.8f, Hold = true },
+            new("knife_stab2") { Damage = 1.75f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
         ],
         [WeaponClass.DualKnives] =
         [
-            "anim=dual_knives2; damage=1; stamina=1; range=1.2; speed=1.25",
-            "anim=dual_knives2; damage=0.9; stamina=0.8; speed=1.3",
-            "anim=dual_knives_secondary; damage=1; stamina=1.2",
-            "anim=dual_knives_secondary; damage=1.3; stamina=1.4; hold",
-            "anim=dual_knives2; damage=1.75; stamina=1",
+            new("dual_knives2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f },
+            new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.3f, Speed = 1.3f },
+            new("dual_knives_secondary") { Damage = 1f, Stamina = 1.2f },
+            new("dual_knives_secondary") { Damage = 1.3f, Stamina = 1.4f, Hold = true },
+            new("dual_knives2") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Swords] =
         [
-            "anim=swing_longsword1; damage=1; stamina=1.1; range=1.2; speed=1.2",
-            "anim=swing_longsword2; damage=0.9; stamina=1",
-            "anim=swing_longsword2; damage=1; stamina=1.2; type=Vertical",
-            "anim=swing_longsword2; damage=1.3; stamina=1.4; stagger=2; type=Area; hold",
-            "anim=swing_longsword1; damage=1.75; stamina=1",
+            new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f },
+            new("swing_longsword2") { Damage = 0.9f, Stamina = 1f },
+            new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
+            new("swing_longsword2") { Damage = 1.3f, Stamina = 1.4f, Stagger = 2f, Type = MovesetAttackType.Area, Hold = true },
+            new("swing_longsword1") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Greatswords] =
         [
-            "anim=greatsword0; damage=1; stamina=1.2; range=1.1; speed=1.3",
-            "anim=greatsword_secondary; damage=0.9; stamina=1.2; windup=2; speed=1.5",
-            "anim=greatsword2; damage=1; stamina=1.3; speed=1.25; hold",
-            "anim=greatsword2; damage=1.3; stamina=1.5; stagger=2; type=Area; speed=1.25; hold",
-            "anim=greatsword2; damage=1.75; stamina=1; speed=1.15",
+            new("greatsword0") { Damage = 1f, Stamina = 1.2f, Range = 1.1f, Windup = 1.3f, Speed = 1.3f },
+            new("greatsword_secondary") { Damage = 0.9f, Stamina = 1.2f, Windup = 2f, Speed = 1.5f },
+            new("greatsword2") { Damage = 1f, Stamina = 1.3f, Windup = 1.25f, Speed = 1.25f, Hold = true },
+            new("greatsword2") { Damage = 1.3f, Stamina = 1.5f, Stagger = 2f, Type = MovesetAttackType.Area, Windup = 1.25f, Speed = 1.25f, Hold = true },
+            new("greatsword2") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.Axes] =
         [
-            "anim=swing_axe1; damage=1; stamina=1.1; range=1.1; speed=1.25",
-            "anim=swing_axe2; damage=0.9; stamina=1; speed=1.25",
-            "anim=axe_secondary; damage=1; stamina=1.2; type=Vertical; windup=2",
-            "anim=axe_secondary; damage=1.3; stamina=1.5; stagger=1.5; type=Vertical; windup=2; speed=1.2; hold",
-            "anim=swing_axe2; damage=1.75; stamina=1; speed=1.15",
+            new("swing_axe1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.25f, Speed = 1.25f },
+            new("swing_axe2") { Damage = 0.9f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
+            new("axe_secondary") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Windup = 2f },
+            new("axe_secondary") { Damage = 1.3f, Stamina = 1.5f, Stagger = 1.5f, Type = MovesetAttackType.Vertical, Windup = 2f, Speed = 1.2f, Hold = true },
+            new("swing_axe2") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.DualAxes] =
         [
-            "anim=dualaxes_secondary; damage=1; stamina=1.2; windup=1.8",
-            "anim=dualaxes2; damage=0.5; stamina=1; speed=1.25",
-            "anim=swing_axe2; damage=1; stamina=1.2; type=Vertical",
-            "anim=swing_axe2; damage=1.3; stamina=1.5; stagger=1.5; type=Area; hold",
-            "anim=dualaxes3; damage=1; stamina=1",
+            new("dualaxes_secondary") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f },
+            new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
+            new("swing_axe2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
+            new("swing_axe2") { Damage = 1.3f, Stamina = 1.5f, Stagger = 1.5f, Type = MovesetAttackType.Area, Hold = true },
+            new("dualaxes3") { Damage = 1f, Stamina = 1f },
         ],
         [WeaponClass.Battleaxes] =
         [
-            "anim=battleaxe_secondary; damage=0.6; stamina=1.3; stagger=3; force=2; angle=30; speed=1.2",
-            "anim=battleaxe_attack2; damage=0.9; stamina=1.1",
-            "anim=battleaxe_attack2; damage=1; stamina=1.3; hold",
-            "anim=swing_sledge; damage=1.3; stamina=1.5; stagger=2; type=Area; windup=2; hold",
-            "anim=battleaxe_attack1; damage=1.75; stamina=1",
+            new("battleaxe_secondary") { Damage = 0.6f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f, Windup = 1.2f, Speed = 1.2f },
+            new("battleaxe_attack2") { Damage = 0.9f, Stamina = 1.1f },
+            new("battleaxe_attack2") { Damage = 1f, Stamina = 1.3f, Hold = true },
+            new("swing_sledge") { Damage = 1.3f, Stamina = 1.5f, Stagger = 2f, Type = MovesetAttackType.Area, Windup = 2f, Hold = true },
+            new("battleaxe_attack1") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Maces] =
         [
-            "anim=swing_longsword2; damage=1; stamina=1.1",
-            "anim=swing_longsword2; damage=0.9; stamina=1",
-            "anim=swing_longsword2; damage=1; stamina=1.2; type=Vertical; hold",
-            "anim=swing_sledge; damage=1.3; stamina=1.5; stagger=2; type=Area; windup=1.6; hold",
-            "anim=swing_longsword1; damage=1.75; stamina=1; stagger=2",
+            new("swing_longsword2") { Damage = 1f, Stamina = 1.1f },
+            new("swing_longsword2") { Damage = 0.9f, Stamina = 1f },
+            new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Hold = true },
+            new("swing_sledge") { Damage = 1.3f, Stamina = 1.5f, Stagger = 2f, Type = MovesetAttackType.Area, Windup = 1.6f, Hold = true },
+            new("swing_longsword1") { Damage = 1.75f, Stamina = 1f, Stagger = 2f },
         ],
         [WeaponClass.Sledges] =
         [
-            "anim=battleaxe_secondary; damage=0.5; stamina=1.3; stagger=3; force=2; angle=30",
-            "anim=battleaxe_secondary; damage=0.5; stamina=1.2; stagger=3; force=2; angle=30",
-            "anim=swing_sledge; damage=0.8; stamina=1.2; type=Area; windup=2.2; hold",
-            "anim=swing_sledge; damage=1.2; stamina=1.4; stagger=2; type=Area; windup=2.2; hold",
-            "anim=swing_sledge; damage=1.75; stamina=1; type=Area; windup=1.4",
+            new("battleaxe_secondary") { Damage = 0.5f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f },
+            new("battleaxe_secondary") { Damage = 0.5f, Stamina = 1.2f, Stagger = 3f, Force = 2f, Angle = 30f },
+            new("swing_sledge") { Damage = 0.8f, Stamina = 1.2f, Type = MovesetAttackType.Area, Windup = 2.2f, Hold = true },
+            new("swing_sledge") { Damage = 1.2f, Stamina = 1.4f, Stagger = 2f, Type = MovesetAttackType.Area, Windup = 2.2f, Hold = true },
+            new("swing_sledge") { Damage = 1.75f, Stamina = 1f, Type = MovesetAttackType.Area, Windup = 1.4f },
         ],
         [WeaponClass.Spears] =
         [
-            "anim=spear_poke; damage=1; stamina=1.2; range=1.3",
-            "anim=spear_poke; damage=0.9; stamina=0.9",
-            "anim=spear_poke; damage=1; stamina=1",
-            "anim=spear_poke; damage=1.3; stamina=1.3; hold",
-            "anim=spear_poke; damage=1.75; stamina=1",
+            new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f },
+            new("spear_poke") { Damage = 0.9f, Stamina = 0.9f },
+            new("spear_poke") { Damage = 1f, Stamina = 1f },
+            new("spear_poke") { Damage = 1.3f, Stamina = 1.3f, Hold = true },
+            new("spear_poke") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Atgeirs] =
         [
-            "anim=atgeir_attack1; damage=1; stamina=1.1; range=1.1; speed=1.15",
-            "anim=atgeir_attack1; damage=0.9; stamina=1; windup=1.5",
-            "anim=atgeir_attack2; damage=1; stamina=1.2",
-            "anim=atgeir_attack2; damage=1.3; stamina=1.5; hold",
-            "anim=atgeir_secondary; damage=1.5; stamina=1; windup=1.5; speed=1.2",
+            new("atgeir_attack1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.15f, Speed = 1.15f },
+            new("atgeir_attack1") { Damage = 0.9f, Stamina = 1f, Windup = 1.5f },
+            new("atgeir_attack2") { Damage = 1f, Stamina = 1.2f },
+            new("atgeir_attack2") { Damage = 1.3f, Stamina = 1.5f, Hold = true },
+            new("atgeir_secondary") { Damage = 1.5f, Stamina = 1f, Windup = 1.5f, Speed = 1.2f },
         ],
     };
 
-    private static readonly Dictionary<(WeaponClass, AttackContext), ConfigEntry<string>> Entries = [];
+    private static readonly Dictionary<(WeaponClass, AttackContext), MovesetSettings> Entries = [];
 
     /// <summary>The attack the next <c>Attack.Clone()</c> in StartAttack should become, set by its prefix.</summary>
     private static MovesetEntry _pending;
     private static float _pendingDamage = 1f;
     private static float _pendingStamina = 1f;
 
+    /// <summary>
+    /// Binds every moveset attack in its own section, <c>[Moveset.&lt;Class&gt;.&lt;Context&gt;]</c>, and drops the
+    /// single-line entries earlier test builds wrote under <c>[Moveset.&lt;Class&gt;]</c>.
+    /// </summary>
     public static void BindConfig(ConfigFile config)
     {
-        foreach (KeyValuePair<WeaponClass, string[]> moveset in Defaults)
+        foreach (KeyValuePair<WeaponClass, MovesetEntry[]> moveset in Defaults)
         {
             for (int i = 0; i < Contexts.Length; i++)
             {
                 AttackContext context = Contexts[i];
-                Entries[(moveset.Key, context)] = config.Bind("Moveset." + moveset.Key, context.ToString(), moveset.Value[i],
-                    new ConfigDescription($"The {moveset.Key} attack when {Describe(context)}: anim=<animation>; then optional "
-                        + "damage, stamina, stagger, force and range multipliers, angle (degrees), type (Horizontal, Vertical "
-                        + "or Area), speed (swing speed), windup (wind-up speed) and hold (in the air, holds the wind-up and "
-                        + "swings on landing). Empty, 'none' or an unknown animation keeps the weapon's own attack. "
-                        + "(Synced with server)",
-                        null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
+                Entries[(moveset.Key, context)] = new MovesetSettings(config, $"Moveset.{moveset.Key}.{context}",
+                    $"{moveset.Key} attack when {Describe(context)}", moveset.Value[i]);
             }
         }
+
+        RemoveOldEntries(config);
+    }
+
+    /// <summary>Forgets the old one-line moveset entries still in the file, so they aren't written back.</summary>
+    private static void RemoveOldEntries(ConfigFile config)
+    {
+        if (AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")?.GetValue(config) is not Dictionary<ConfigDefinition, string> orphans)
+        {
+            return;
+        }
+
+        List<ConfigDefinition> old = [.. orphans.Keys.Where(key => key.Section.StartsWith("Moveset.", StringComparison.Ordinal)
+            && key.Section.IndexOf('.', "Moveset.".Length) < 0)];
+        if (old.Count == 0)
+        {
+            return;
+        }
+
+        foreach (ConfigDefinition key in old)
+        {
+            _ = orphans.Remove(key);
+        }
+
+        config.Save();
     }
 
     private static string Describe(AttackContext context)
@@ -195,24 +223,24 @@ internal static class Movesets
         WeaponClass weapon = WeaponClasses.Of(player.GetCurrentWeapon());
         AttackContext context = AttackContexts.Detect(player, out float fallen);
         if (weapon == WeaponClass.None || context == AttackContext.None
-            || !Entries.TryGetValue((weapon, context), out ConfigEntry<string> setting))
+            || !Entries.TryGetValue((weapon, context), out MovesetSettings settings))
         {
             return;
         }
 
-        MovesetEntry entry = MovesetEntry.Parse(setting.Value, out string error);
+        // Weapon, or an animation the animator doesn't have: the weapon's own attack, as in vanilla.
+        MovesetEntry entry = settings.Entry();
         if (entry != null && !HasAnimation(player, entry.Animation))
         {
-            error ??= $"there's no attack animation '{entry.Animation}', so the weapon's own attack plays";
+            if (Warned.Add(entry.Animation))
+            {
+                ActiveCombatPlugin.Log.LogWarning($"Moveset.{weapon}.{context}: there's no attack animation "
+                    + $"'{entry.Animation}', so the weapon's own attack plays");
+            }
+
             entry = null;
         }
 
-        if (error != null && Warned.Add(setting.Value))
-        {
-            ActiveCombatPlugin.Log.LogWarning($"Moveset.{weapon} {context}: {error} in \"{setting.Value}\"");
-        }
-
-        // Empty, 'none' or broken: the weapon's own attack, as in vanilla.
         if (entry == null)
         {
             return;
@@ -227,7 +255,7 @@ internal static class Movesets
         }
     }
 
-    /// <summary>Config values already warned about, so a typo is logged once rather than on every attack.</summary>
+    /// <summary>Animations already warned about, so a missing one is logged once rather than on every attack.</summary>
     private static readonly HashSet<string> Warned = [];
 
     /// <summary>The player animator's triggers, so a misspelt animation falls back instead of freezing the attack.</summary>
