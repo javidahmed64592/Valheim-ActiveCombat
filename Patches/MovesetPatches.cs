@@ -80,6 +80,17 @@ internal static class CharacterAnimEvent_Speed_MovesetPatch
     }
 }
 
+/// <summary>The end of a moveset attack's wind-up: the swing's speed, and the freeze of a held attack in the air.</summary>
+[HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.TrailOn))]
+[Feature(Movesets.Movesets.Feature)]
+internal static class CharacterAnimEvent_TrailOn_MovesetPatch
+{
+    private static void Postfix(CharacterAnimEvent __instance)
+    {
+        MovesetMotion.SwingStarts(__instance.m_character, __instance.m_animator);
+    }
+}
+
 /// <summary>Starts a moveset attack's speed and ends its hold on landing.</summary>
 [HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.CustomFixedUpdate))]
 [Feature(Movesets.Movesets.Feature)]

@@ -17,8 +17,10 @@ namespace ActiveCombat.Movesets;
 /// <item><c>angle</c>: the swing's arc in degrees (360 hits all around).</item>
 /// <item><c>type</c>: <c>Horizontal</c>, <c>Vertical</c> or <c>Area</c> (hits everything around the impact, like a
 /// sledge).</item>
-/// <item><c>speed</c>: how fast the animation plays, e.g. 0.8 for a slower, weightier swing.</item>
-/// <item><c>hold</c> (no value): in the air, the attack holds its pose at the moment it would hit and hits when you
+/// <item><c>speed</c>: how fast the swing and recovery play, e.g. 1.3 for a quicker attack.</item>
+/// <item><c>windup</c>: how fast the wind-up plays, up to where the weapon trail starts; the same as <c>speed</c>
+/// unless set. A quick wind-up gets into the attack fast without rushing the swing.</item>
+/// <item><c>hold</c> (no value): in the air, the attack holds the top of its wind-up as you fall and swings when you
 /// land.</item>
 /// </list>
 /// <para>An empty value, or <c>none</c>, leaves the attack as the weapon's own.</para>
@@ -34,6 +36,10 @@ internal sealed class MovesetEntry
     public float? Angle;
     public Attack.AttackType? Type;
     public float Speed = 1f;
+    private float? _windup;
+
+    /// <summary>The wind-up's speed, before the weapon trail starts; the swing's speed unless set.</summary>
+    public float Windup => _windup ?? Speed;
     public bool Hold;
 
     private static readonly Dictionary<string, MovesetEntry> Cache = [];
@@ -102,6 +108,7 @@ internal sealed class MovesetEntry
                     case "range": entry.Range = number; break;
                     case "angle": entry.Angle = number; break;
                     case "speed": entry.Speed = UnityEngine.Mathf.Clamp(number, 0.25f, 4f); break;
+                    case "windup": entry._windup = UnityEngine.Mathf.Clamp(number, 0.25f, 4f); break;
                     default: error = $"unknown key '{key}'"; break;
                 }
             }

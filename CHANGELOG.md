@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Movesets:** what you're doing when you attack picks a different attack for your weapon class: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each weapon class has its own, set under `[Moveset.<class>]` in the config. Sprint and roll attacks cost more stamina in heavy armour and less in light. Plunging attacks hold their pose as you fall and hit when you land. Entries can also set the animation's `speed`. Console: `activecombat_anim` plays any attack animation, `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` reloads the config.
+- **Movesets:** what you're doing when you attack picks a different attack for your weapon class: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each weapon class has its own, set under `[Moveset.<class>]` in the config. Sprint and roll attacks cost more stamina in heavy armour and less in light. Context attacks are quick but no stronger than a plain swing, so standing still and countering hit hardest. Plunging attacks hold the top of their swing as you fall and strike as you land. Entries can also set the `speed` of the swing and its `windup`. An empty entry or an unknown animation plays the weapon's own attack. Console: `activecombat_anim` plays any attack animation, `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` reloads the config.
 
 ## 0.3.0
 

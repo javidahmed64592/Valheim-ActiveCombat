@@ -48,16 +48,17 @@ internal static class AttackContexts
     public static AttackContext Detect(Player player, out float fallen)
     {
         fallen = 0f;
-        if (Time.time - _lastParry <= CombatConfig.CounterWindow.Value)
-        {
-            return AttackContext.Counter;
-        }
-
         if (!player.IsOnGround() && !player.InWater())
         {
             fallen = Mathf.Max(0f, player.m_maxAirAltitude - player.transform.position.y);
             bool falling = player.m_body != null && player.m_body.linearVelocity.y < -1f;
             return falling && fallen >= CombatConfig.PlungeMinHeight.Value ? AttackContext.Plunge : AttackContext.Jump;
+        }
+
+        // After the air check, so jumping straight after a parry gives the jump attack.
+        if (Time.time - _lastParry <= CombatConfig.CounterWindow.Value)
+        {
+            return AttackContext.Counter;
         }
 
         if (player.InDodge() || Time.time - _lastRoll <= CombatConfig.RollWindow.Value)
