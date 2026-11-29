@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
-- **Weight classes:** greatswords now slow you by 10% (5% in vanilla, though they weigh as much as sledges), every battleaxe and sledge by 15% (Deep North ones were 20%), and bucklers by 2% (5%, the same as round shields). Everything else is unchanged. Setting: `Movement.WeightClasses`.
-- **Movesets:** what you're doing when you attack picks a different attack for your weapon class: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each weapon class has its own, and each attack has its own config section, such as `[Moveset.Swords.Sprint]`. Sprint and roll attacks cost more stamina in heavy armour and less in light. Context attacks are quick but no stronger than a plain swing, so standing still and countering hit hardest. Plunging attacks hold the top of their swing as you fall and strike as you land. Each attack sets its animation, damage, stamina, stagger, knockback, reach, arc, hit type, wind-up and swing speed, and whether it holds until landing. An animation of `Weapon`, or one that doesn't exist, plays the weapon's own attack. Console: `activecombat_anim` plays any attack animation, `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` reloads the config.
+- **Movesets:** sprinting, rolling, jumping, plunging from a height, or attacking just after a perfect block gives each weapon class its own attack, made from the game's attack animations. Plunging attacks hold their swing as you fall and strike as you land. These attacks trade power for speed: they're quick but no stronger than a plain swing, so standing your ground and countering still hit hardest. Sprint and roll attacks cost more stamina in heavy armour and less in light. Every attack has its own config section, such as `[Moveset.Swords.Sprint]`, to change its animation, damage, stamina, reach, speed and more.
+- **Weight classes:** greatswords now slow you by 10% (5% in vanilla, though they weigh as much as sledges), every battleaxe and sledge by 15% (Deep North ones were 20%), and bucklers by 2% (5%, the same as round shields). Armour is unchanged. Setting: `Movement.WeightClasses`.
+- **Console:** `activecombat_anim` plays any attack animation with what you're holding, `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` reloads the config without restarting.
 
 ## 0.3.0
 

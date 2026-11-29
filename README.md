@@ -4,7 +4,7 @@
 
 # ActiveCombat
 
-Smoother, more active combat: act on the move, keep your stamina flowing, and grow your skills faster the harder you fight.
+Smoother, more active combat: attacks that change with how you move, stamina that keeps flowing, and skills that grow faster the harder you fight.
 
 Combat stays just as dangerous, but you spend less time waiting on your stamina bar and more time fighting.
 
