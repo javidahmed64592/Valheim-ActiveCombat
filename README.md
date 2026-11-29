@@ -21,6 +21,7 @@ Combat stays just as dangerous, but you spend less time waiting on your stamina 
 ## Movement
 
 - You slide along creatures and other players you run into instead of sticking to them, so one slightly in your way can no longer hold you in place on a slope.
+- **Weight classes:** weapons and shields slow you by their weight: knives and fists not at all, other one-handed weapons, bows, staffs, atgeirs and dual axes 5%, greatswords 10%, battleaxes and sledges 15% (Deep North ones included), bucklers 2%. Vanilla gives greatswords 5%, Deep North battleaxes and sledges 20%, and bucklers 5%.
 
 ## Movesets
 

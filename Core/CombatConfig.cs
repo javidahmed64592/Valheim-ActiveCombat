@@ -11,6 +11,7 @@ internal static class CombatConfig
     public static ConfigEntry<float> ReloadStaminaMultiplier;
 
     public static ConfigEntry<bool> SlidePastCharacters;
+    public static ConfigEntry<bool> WeightClasses;
     public static ConfigEntry<bool> AttackOutOfRoll;
     public static ConfigEntry<float> RollAttackDelay;
 
@@ -84,6 +85,11 @@ internal static class CombatConfig
         SlidePastCharacters = config.Bind("Movement", "SlidePastCharacters", true,
             new ConfigDescription("You slide along creatures and other players you run into instead of sticking to them, so one slightly in your way can no longer hold you in place, even on a slope. They still block you head-on. (Synced with server)",
                 null, Synced()));
+
+        WeightClasses = config.Bind("Movement", "WeightClasses", true,
+            new ConfigDescription("Weapons and shields slow you by their weight class: knives and fists not at all, other one-handed weapons, bows, staffs, atgeirs and dual axes 5%, greatswords 10%, battleaxes and sledges 15%, bucklers 2%. In vanilla greatswords are only 5% though they weigh as much as sledges, Deep North battleaxes and sledges are 20%, and bucklers 5%. Armour is unchanged. (Synced with server)",
+                null, Synced()));
+        WeightClasses.SettingChanged += (_, _) => Movement.WeightClasses.Apply(ObjectDB.instance);
 
         AttackOutOfRoll = config.Bind("Dodge", "AttackOutOfRoll", true,
             new ConfigDescription("You can attack shortly after a roll's tumble ends (about 0.5 seconds in), cutting its recovery short; see Dodge.AttackDelay. Vanilla makes you wait for the whole roll to finish, about 0.9 seconds. (Synced with server)",

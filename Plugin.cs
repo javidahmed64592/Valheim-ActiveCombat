@@ -41,11 +41,14 @@ public class ActiveCombatPlugin : BaseUnityPlugin
         {
             CharacterContacts.Subscribe();
         }
+
+        WeightClasses.Subscribe();
     }
 
     private void OnDestroy()
     {
         CharacterContacts.Unsubscribe();
+        WeightClasses.Unsubscribe();
         _harmony?.UnpatchSelf();
     }
 }
