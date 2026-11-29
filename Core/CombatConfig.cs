@@ -15,6 +15,14 @@ internal static class CombatConfig
     public static ConfigEntry<bool> AttackOutOfRoll;
     public static ConfigEntry<float> RollAttackDelay;
 
+    public static ConfigEntry<bool> MovesetsEnabled;
+    public static ConfigEntry<float> RollWindow;
+    public static ConfigEntry<float> CounterWindow;
+    public static ConfigEntry<float> PlungeMinHeight;
+    public static ConfigEntry<float> PlungeHeightBonus;
+    public static ConfigEntry<float> ArmourStaminaScale;
+    public static ConfigEntry<bool> ShowMovesetMessages;
+
     public static ConfigEntry<float> StaminaRegenDelayMultiplier;
     public static ConfigEntry<float> AgilityRegenBonus;
     public static ConfigEntry<float> StaminaRegenWhileActing;
@@ -89,6 +97,27 @@ internal static class CombatConfig
         RollAttackDelay = config.Bind("Dodge", "AttackDelay", 0.2f,
             new ConfigDescription("How long after a roll's tumble ends you must wait to attack, in seconds, at Dodge skill 0. It shrinks with your skill and is gone at 100, so you can attack as soon as you're back on your feet. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 0.5f), Synced()));
+
+        MovesetsEnabled = config.Bind("Movesets", "Enabled", true,
+            new ConfigDescription("What you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each is set per weapon class under [Moveset.<class>]. Off, every attack is the weapon's own. (Synced with server)",
+                null, Synced()));
+        RollWindow = config.Bind("Movesets", "RollWindow", 0.4f,
+            new ConfigDescription("Seconds after a roll that an attack still counts as a roll attack. (Synced with server)",
+                new AcceptableValueRange<float>(0f, 1.5f), Synced()));
+        CounterWindow = config.Bind("Movesets", "CounterWindow", 1f,
+            new ConfigDescription("Seconds after a perfect block that an attack is a counter. (Synced with server)",
+                new AcceptableValueRange<float>(0f, 3f), Synced()));
+        PlungeMinHeight = config.Bind("Movesets", "PlungeMinHeight", 2.5f,
+            new ConfigDescription("Metres you must have fallen for an attack in the air to be a plunge rather than a jump attack. (Synced with server)",
+                new AcceptableValueRange<float>(1f, 10f), Synced()));
+        PlungeHeightBonus = config.Bind("Movesets", "PlungeHeightBonus", 0.5f,
+            new ConfigDescription("Extra plunge damage for falling further: none at PlungeMinHeight, this share more 10 metres above it, so 0.5 is +50%. (Synced with server)",
+                new AcceptableValueRange<float>(0f, 2f), Synced()));
+        ArmourStaminaScale = config.Bind("Movesets", "ArmourStaminaScale", 3f,
+            new ConfigDescription("How much your armour's movement penalty changes the stamina of sprint and roll attacks: the cost is multiplied by 1 minus this times the armour's total movement modifier (weapons and shields don't count). At 3, heavy chest and legs (-10%) cost 30% more and a full Fenris set (+9%) 27% less. 0 turns it off. (Synced with server)",
+                new AcceptableValueRange<float>(0f, 6f), Synced()));
+        ShowMovesetMessages = config.Bind("Movesets", "ShowMessages", false,
+            new ConfigDescription("For trying movesets: shows a message naming the weapon class, context and animation of every context attack."));
 
         StaminaRegenDelayMultiplier = config.Bind("Stamina", "RegenDelayMultiplier", 0.5f,
             new ConfigDescription("Multiplies how long stamina waits after you use it before it starts regenerating. Vanilla waits 1 second; 0 starts straight away. (Synced with server)",
