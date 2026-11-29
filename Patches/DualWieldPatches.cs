@@ -44,7 +44,8 @@ internal static class Humanoid_EquipItem_DualWieldPatch
 }
 
 /// <summary>
-/// A sheathed off-hand weapon goes where a sheathed torch does, instead of on top of the main-hand weapon.
+/// A sheathed off-hand weapon goes on the back, crossed with the main-hand one: a knife on the hip where a torch goes,
+/// anything else on a mirror image of the one-handed back slot. The game would put both on the same back slot.
 /// </summary>
 [HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.AttachBackItem))]
 [Feature(OffHand.Feature)]
@@ -64,7 +65,13 @@ internal static class VisEquipment_AttachBackItem_DualWieldPatch
             return true;
         }
 
-        __result = __instance.AttachItem(hash, variant, __instance.m_backTool, enableEquipEffects: false, backAttach: true, quality);
+        Transform joint = OffHandSheath.Joint(__instance, item);
+        if (joint == null)
+        {
+            return true;
+        }
+
+        __result = __instance.AttachItem(hash, variant, joint, enableEquipEffects: false, backAttach: true, quality);
         return false;
     }
 }

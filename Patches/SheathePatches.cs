@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 using ActiveCombat.Actions;
 using ActiveCombat.Core;
 
@@ -65,5 +67,21 @@ internal static class Player_InMinorActionSlowdown_Patch
         {
             __result = false;
         }
+    }
+}
+
+/// <summary>Sheathed weapons are saved as equipped, so they come back after a logout.</summary>
+[HarmonyPatch(typeof(Player), nameof(Player.Save))]
+[Feature(SheathedWeaponsSaved.Feature)]
+internal static class Player_Save_SheathedWeaponsPatch
+{
+    private static void Prefix(Player __instance, out List<ItemDrop.ItemData> __state)
+    {
+        __state = SheathedWeaponsSaved.BeforeSave(__instance);
+    }
+
+    private static void Finalizer(List<ItemDrop.ItemData> __state)
+    {
+        SheathedWeaponsSaved.AfterSave(__state);
     }
 }

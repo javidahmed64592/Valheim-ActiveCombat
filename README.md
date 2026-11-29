@@ -15,6 +15,7 @@ Combat stays just as dangerous, but you spend less time waiting on your stamina 
 - A roll pressed just after an attack waits for that attack instead of being cut short by it, which vanilla allows with fast weapons.
 - Armour and weapons go on and come off instantly.
 - Sheathing or drawing your weapons no longer slows you to a walk: you can run and attack straight away.
+- Sheathed weapons stay equipped when you log out, and come back in your hands. Vanilla unequips them, including when it sheathes them for you at a crafting station.
 - Crossbows, the grappling hook and Dundr load in half the time, on top of the vanilla skill bonus.
 - Loading a crossbow no longer uses stamina, so stamina keeps regenerating while you load.
 
@@ -49,7 +50,7 @@ Console commands for trying them out: `activecombat_anim <animation>` plays any 
 
 ## Dual Wielding
 
-Hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand, next to the one in your right. The off-hand weapon blocks and parries in place of a shield, and you stand and move in a dual-weapon pose. Changing your main weapon keeps it, and it stays in your left hand when you sheathe, draw or load your character. Spears stay main-hand only. The key is `OffHandKey` under `[Dual Wield]`. Ctrl is also crouch, so switching weapons on the hotbar while crouching puts a one-handed weapon in your left hand; equip it again without crouching to move it back.
+Hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand, next to the one in your right. The off-hand weapon blocks and parries in place of a shield, and you stand and move in a dual-weapon pose. Changing your main weapon keeps it, and it stays in your left hand when you draw it again or load your character. Sheathed, it crosses the main weapon on your back, or hangs on your hip if it's a knife. Spears stay main-hand only. The key is `OffHandKey` under `[Dual Wield]`. Ctrl is also crouch, so switching weapons on the hotbar while crouching puts a one-handed weapon in your left hand; equip it again without crouching to move it back.
 
 ## Stamina and Eitr
 
