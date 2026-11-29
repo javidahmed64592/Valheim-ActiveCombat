@@ -10,6 +10,27 @@ internal static class OffHandSheath
     private const string LeftBackSlot = "activecombat_BackOneHandedLeft_attach";
 
     /// <summary>
+    /// After the game rebuilds the sheathed weapons: with an off-hand weapon on the mirrored slot, the main-hand
+    /// weapon turns half a turn around its handle, so a pair of axes or maces sits symmetrically, heads out. The
+    /// mirrored slot is a rotation, not a true mirror image, so without this both heads would face the same way.
+    /// </summary>
+    public static void AfterBackRebuilt(VisEquipment vis)
+    {
+        GameObject left = vis.m_leftBackItemInstance;
+        GameObject right = vis.m_rightBackItemInstance;
+        if (left == null || right == null || left.transform.parent == null || left.transform.parent.name != LeftBackSlot)
+        {
+            return;
+        }
+
+        // Weapons point along their attach point's z axis, so this keeps the handle where it is.
+        Quaternion halfTurn = Quaternion.AngleAxis(180f, Vector3.forward);
+        Transform weapon = right.transform;
+        weapon.localPosition = halfTurn * weapon.localPosition;
+        weapon.localRotation = halfTurn * weapon.localRotation;
+    }
+
+    /// <summary>
     /// A knife goes on the hip, where a sheathed torch goes. Anything else goes on a mirror image of the one-handed
     /// back slot, so the two weapons cross on the back. Null leaves it to the game.
     /// </summary>

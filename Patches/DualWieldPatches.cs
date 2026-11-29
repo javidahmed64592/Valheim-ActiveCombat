@@ -76,6 +76,20 @@ internal static class VisEquipment_AttachBackItem_DualWieldPatch
     }
 }
 
+/// <summary>The main-hand weapon turns to match a sheathed off-hand weapon, so the pair sits symmetrically.</summary>
+[HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.SetBackEquipped))]
+[Feature(OffHand.Feature)]
+internal static class VisEquipment_SetBackEquipped_DualWieldPatch
+{
+    private static void Postfix(VisEquipment __instance, bool __result)
+    {
+        if (__result)
+        {
+            OffHandSheath.AfterBackRebuilt(__instance);
+        }
+    }
+}
+
 /// <summary>With a weapon in each hand, the character stands and moves in a dual-weapon pose.</summary>
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.SetupAnimationState))]
 [Feature(OffHand.Feature)]
