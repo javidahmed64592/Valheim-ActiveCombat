@@ -47,6 +47,10 @@ Every moveset attack has its own section in the config, such as `[Moveset.Swords
 
 Console commands for trying them out: `activecombat_anim <animation>` plays any attack animation with what you're holding (with none, it lists them), `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` loads config changes without restarting.
 
+## Dual Wielding
+
+Hold Alt while equipping a one-handed sword, axe, mace or knife to put it in your left hand, next to the one in your right. The off-hand weapon blocks and parries in place of a shield, and you stand and move in a dual-weapon pose. Changing your main weapon keeps it, and it stays in your left hand when you sheathe, draw or load your character. Spears stay main-hand only. The key is `OffHandKey` under `[Dual Wield]`.
+
 ## Stamina and Eitr
 
 - Stamina starts regenerating after half the vanilla delay.
@@ -97,14 +101,14 @@ Every change above can be tuned or turned off.
 
 ## Compatibility
 
-- Other mods that change equip or sheathing times, reload times, food, stamina and eitr regeneration, adrenaline, magic costs, fall damage, damage taken, skill experience or the skill death penalty may conflict with this mod.
+- Other mods that change what the left hand can hold, equip or sheathing times, reload times, food, stamina and eitr regeneration, adrenaline, magic costs, fall damage, damage taken, skill experience or the skill death penalty may conflict with this mod.
 - [SkillTracker](https://thunderstore.io/c/valheim/p/Aestelwen/SkillTracker/) shows the experience each hit, block and dodge gives, which makes the skill changes easy to see.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which one; the rest keeps working.
 - This mod has not been tested with a gamepad, only with keyboard and mouse.
 
 ## Uninstalling
 
-Nothing is saved to your world or character, so the mod can be removed at any time. Skill levels you earned stay, and vanilla's level curve and death penalty apply again.
+Nothing is saved to your world or character, so the mod can be removed at any time. Off-hand weapons go back to being ordinary one-handed weapons. Skill levels you earned stay, and vanilla's level curve and death penalty apply again.
 
 ## License
 

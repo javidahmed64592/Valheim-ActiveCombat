@@ -1,0 +1,84 @@
+using ActiveCombat.Core;
+using ActiveCombat.DualWield;
+
+using HarmonyLib;
+
+using UnityEngine;
+
+namespace ActiveCombat.Patches;
+
+/// <summary>The off-hand key marks a one-handed weapon for the left hand as the player equips it.</summary>
+[HarmonyPatch(typeof(Player), nameof(Player.ToggleEquipped))]
+[Feature(OffHand.Feature)]
+internal static class Player_ToggleEquipped_DualWieldPatch
+{
+    private static void Prefix(Player __instance, ItemDrop.ItemData item)
+    {
+        OffHand.BeforeToggle(__instance, item);
+    }
+}
+
+/// <summary>Marked weapons go to the left hand, and changing the main-hand weapon keeps the off-hand one.</summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.EquipItem))]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_EquipItem_DualWieldPatch
+{
+    private static bool Prefix(Humanoid __instance, ItemDrop.ItemData item, bool triggerEquipEffects, ref bool __result,
+        out ItemDrop.ItemData __state)
+    {
+        __state = null;
+        if (OffHand.TryEquipLeft(__instance, item, triggerEquipEffects, out bool result))
+        {
+            __result = result;
+            return false;
+        }
+
+        __state = OffHand.SetAsideOffHand(__instance, item);
+        return true;
+    }
+
+    private static void Postfix(Humanoid __instance, ItemDrop.ItemData __state)
+    {
+        OffHand.AfterEquip(__instance, __state);
+    }
+}
+
+/// <summary>
+/// A sheathed off-hand weapon goes where a sheathed torch does, instead of on top of the main-hand weapon.
+/// </summary>
+[HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.AttachBackItem))]
+[Feature(OffHand.Feature)]
+internal static class VisEquipment_AttachBackItem_DualWieldPatch
+{
+    private static bool Prefix(VisEquipment __instance, int hash, int variant, bool rightHand, int quality, ref GameObject __result)
+    {
+        if (rightHand || ObjectDB.instance == null)
+        {
+            return true;
+        }
+
+        GameObject prefab = ObjectDB.instance.GetItemPrefab(hash);
+        ItemDrop.ItemData item = prefab != null ? prefab.GetComponent<ItemDrop>()?.m_itemData : null;
+        if (!OffHand.IsEligible(item))
+        {
+            return true;
+        }
+
+        __result = __instance.AttachItem(hash, variant, __instance.m_backTool, enableEquipEffects: false, backAttach: true, quality);
+        return false;
+    }
+}
+
+/// <summary>With a weapon in each hand, the character stands and moves in a dual-weapon pose.</summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.SetupAnimationState))]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_SetupAnimationState_DualWieldPatch
+{
+    private static void Postfix(Humanoid __instance)
+    {
+        if (OffHand.IsDualWielding(__instance))
+        {
+            __instance.SetAnimationState(OffHand.Pose(__instance));
+        }
+    }
+}
