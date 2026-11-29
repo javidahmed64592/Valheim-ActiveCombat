@@ -1,10 +1,12 @@
 using ActiveCombat.Core;
 using ActiveCombat.Movement;
+using ActiveCombat.Movesets;
 
 using BepInEx;
 
 using HarmonyLib;
 
+using Jotunn.Managers;
 using Jotunn.Utils;
 
 namespace ActiveCombat;
@@ -26,6 +28,10 @@ public class ActiveCombatPlugin : BaseUnityPlugin
     {
         Log = Logger;
         CombatConfig.Bind(Config);
+        Movesets.Movesets.BindConfig(Config);
+        CommandManager.Instance.AddConsoleCommand(new TestKitCommand());
+        CommandManager.Instance.AddConsoleCommand(new ReloadConfigCommand(Config));
+        CommandManager.Instance.AddConsoleCommand(new PlayAnimationCommand());
         Translations.Load();
 
         // Every part of the mod can turn off on its own, so there is no core for PatchAll to fail on.
