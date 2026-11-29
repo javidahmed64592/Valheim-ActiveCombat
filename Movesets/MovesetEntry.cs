@@ -17,6 +17,9 @@ namespace ActiveCombat.Movesets;
 /// <item><c>angle</c>: the swing's arc in degrees (360 hits all around).</item>
 /// <item><c>type</c>: <c>Horizontal</c>, <c>Vertical</c> or <c>Area</c> (hits everything around the impact, like a
 /// sledge).</item>
+/// <item><c>speed</c>: how fast the animation plays, e.g. 0.8 for a slower, weightier swing.</item>
+/// <item><c>hold</c> (no value): in the air, the attack holds its pose at the moment it would hit and hits when you
+/// land.</item>
 /// </list>
 /// <para>An empty value, or <c>none</c>, leaves the attack as the weapon's own.</para>
 /// </summary>
@@ -30,6 +33,8 @@ internal sealed class MovesetEntry
     public float Range = 1f;
     public float? Angle;
     public Attack.AttackType? Type;
+    public float Speed = 1f;
+    public bool Hold;
 
     private static readonly Dictionary<string, MovesetEntry> Cache = [];
 
@@ -52,6 +57,12 @@ internal sealed class MovesetEntry
         foreach (string part in text.Split(';'))
         {
             string[] pair = part.Split('=');
+            if (pair.Length == 1 && pair[0].Trim().Equals("hold", StringComparison.OrdinalIgnoreCase))
+            {
+                entry.Hold = true;
+                continue;
+            }
+
             if (pair.Length != 2)
             {
                 if (part.Trim().Length > 0)
@@ -90,6 +101,7 @@ internal sealed class MovesetEntry
                     case "force": entry.Force = number; break;
                     case "range": entry.Range = number; break;
                     case "angle": entry.Angle = number; break;
+                    case "speed": entry.Speed = UnityEngine.Mathf.Clamp(number, 0.25f, 4f); break;
                     default: error = $"unknown key '{key}'"; break;
                 }
             }

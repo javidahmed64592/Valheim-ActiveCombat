@@ -30,7 +30,8 @@ internal static class Movesets
         [AttackContext.Sprint, AttackContext.Roll, AttackContext.Jump, AttackContext.Plunge, AttackContext.Counter];
 
     /// <summary>
-    /// The starting movesets: light weapons get cheap sprint and roll attacks, heavy ones hit hardest from a plunge.
+    /// The starting movesets, picked from how each animation plays in game: combo steps where they fit the motion
+    /// (a stab for a running lunge, an overhead swing after a roll), and plunges that hold their pose until landing.
     /// Stamina is relative to the weapon's own primary attack.
     /// </summary>
     private static readonly Dictionary<WeaponClass, string[]> Defaults = new()
@@ -38,82 +39,82 @@ internal static class Movesets
         // Sprint, Roll, Jump, Plunge, Counter
         [WeaponClass.Fists] =
         [
-            "anim=unarmed_kick; damage=1.5; stamina=1; stagger=3; force=3",
+            "anim=dual_knives_secondary; damage=1.5; stamina=1; stagger=2; force=2",
             "anim=unarmed_attack1; damage=1.3; stamina=0.8",
             "anim=unarmed_kick; damage=1.2; stamina=1; stagger=2",
-            "anim=unarmed_kick; damage=2; stamina=1; stagger=3; force=3",
+            "anim=unarmed_kick; damage=2; stamina=1; stagger=3; force=3; hold",
             "anim=unarmed_attack1; damage=2; stamina=0.8; stagger=2",
         ],
         [WeaponClass.Knives] =
         [
-            "anim=knife_secondary; damage=2; stamina=1; force=2",
+            "anim=knife_stab2; damage=2; stamina=1; range=1.2",
             "anim=knife_stab2; damage=1.5; stamina=0.8",
             "anim=knife_secondary; damage=1.5; stamina=1",
-            "anim=knife_secondary; damage=3; stamina=1.2",
-            "anim=knife_secondary; damage=3; stamina=1",
+            "anim=knife_secondary; damage=3; stamina=1.2; hold",
+            "anim=knife_stab2; damage=3; stamina=1",
         ],
         [WeaponClass.DualKnives] =
         [
-            "anim=dual_knives_secondary; damage=1.5; stamina=1.2",
+            "anim=dual_knives2; damage=1.5; stamina=1; range=1.2",
             "anim=dual_knives2; damage=1.5; stamina=0.8",
             "anim=dual_knives_secondary; damage=1.3; stamina=1.2",
-            "anim=dual_knives_secondary; damage=2.5; stamina=1.4",
+            "anim=dual_knives_secondary; damage=2.5; stamina=1.4; hold",
             "anim=dual_knives2; damage=2.5; stamina=1",
         ],
         [WeaponClass.Swords] =
         [
-            "anim=sword_secondary; damage=1.5; stamina=1.2; range=1.1; angle=30",
+            "anim=knife_stab2; damage=1.5; stamina=1.1; range=1.2",
             "anim=swing_longsword2; damage=1.5; stamina=1",
-            "anim=mace_secondary; damage=1.3; stamina=1.2; type=Vertical",
-            "anim=mace_secondary; damage=2; stamina=1.5; stagger=2; type=Vertical",
-            "anim=sword_secondary; damage=2.5; stamina=1; angle=30",
+            "anim=swing_longsword2; damage=1.3; stamina=1.2; type=Vertical",
+            "anim=swing_longsword2; damage=2; stamina=1.4; stagger=2; type=Area; hold",
+            "anim=swing_longsword1; damage=2.5; stamina=1",
         ],
         [WeaponClass.Greatswords] =
         [
-            "anim=greatsword_secondary; damage=1.5; stamina=1.3; angle=30",
+            "anim=greatsword1; damage=1.4; stamina=1.2; range=1.1",
             "anim=greatsword2; damage=1.3; stamina=1.2",
-            "anim=greatsword_secondary; damage=1.3; stamina=1.3; angle=30",
-            "anim=swing_sledge; damage=2; stamina=1.5; stagger=2; type=Area",
+            "anim=greatsword2; damage=1.3; stamina=1.3; hold",
+            "anim=greatsword2; damage=2; stamina=1.5; stagger=2; type=Area; hold",
             "anim=greatsword2; damage=2; stamina=1",
         ],
         [WeaponClass.Axes] =
         [
-            "anim=axe_secondary; damage=1.4; stamina=1.2; type=Vertical",
+            "anim=swing_axe1; damage=1.4; stamina=1.1; range=1.1",
             "anim=swing_axe2; damage=1.4; stamina=1",
             "anim=axe_secondary; damage=1.3; stamina=1.2; type=Vertical",
-            "anim=axe_secondary; damage=2; stamina=1.5; stagger=1.5; type=Vertical",
+            "anim=axe_secondary; damage=2; stamina=1.5; stagger=1.5; type=Vertical; hold",
             "anim=swing_axe2; damage=2; stamina=1",
         ],
         [WeaponClass.DualAxes] =
         [
             "anim=dualaxes_secondary; damage=1.3; stamina=1.2",
-            "anim=dualaxes3; damage=1.4; stamina=1",
-            "anim=dualaxes_secondary; damage=1.3; stamina=1.2",
-            "anim=dualaxes_secondary; damage=2; stamina=1.5",
+            "anim=dualaxes2; damage=1.4; stamina=1",
+            "anim=swing_axe2; damage=1.3; stamina=1.2; type=Vertical",
+            "anim=swing_axe2; damage=2; stamina=1.5; stagger=1.5; type=Area; hold",
             "anim=dualaxes3; damage=2; stamina=1",
         ],
         [WeaponClass.Battleaxes] =
         [
             "anim=battleaxe_secondary; damage=0.6; stamina=1.3; stagger=3; force=2; angle=30",
-            "none",
-            "anim=battleaxe_attack2; damage=1.2; stamina=1.3",
-            "anim=swing_sledge; damage=2; stamina=1.5; stagger=2; type=Area",
-            "anim=battleaxe_attack2; damage=1.8; stamina=1",
+            "anim=battleaxe_attack2; damage=1.4; stamina=1.1",
+            "anim=battleaxe_attack2; damage=1.2; stamina=1.3; hold",
+            "anim=swing_sledge; damage=2; stamina=1.5; stagger=2; type=Area; hold",
+            "anim=battleaxe_attack1; damage=1.8; stamina=1",
         ],
         [WeaponClass.Maces] =
         [
             "anim=swing_longsword2; damage=1.3; stamina=1.1",
             "anim=swing_longsword2; damage=1.3; stamina=1",
-            "anim=mace_secondary; damage=1.3; stamina=1.2; type=Vertical",
-            "anim=swing_sledge; damage=1.8; stamina=1.5; stagger=2; type=Area",
-            "anim=mace_secondary; damage=2; stamina=1; stagger=2; type=Vertical",
+            "anim=swing_longsword2; damage=1.3; stamina=1.2; type=Vertical; hold",
+            "anim=swing_sledge; damage=1.8; stamina=1.5; stagger=2; type=Area; hold",
+            "anim=swing_longsword1; damage=2; stamina=1; stagger=2",
         ],
         [WeaponClass.Sledges] =
         [
             "anim=battleaxe_secondary; damage=0.5; stamina=1.3; stagger=3; force=2; angle=30",
-            "none",
-            "anim=swing_sledge; damage=1.2; stamina=1.2; type=Area",
-            "anim=swing_sledge; damage=2.5; stamina=1.4; stagger=2; type=Area",
+            "anim=battleaxe_secondary; damage=0.6; stamina=1.2; stagger=3; force=2; angle=30",
+            "anim=swing_sledge; damage=1.2; stamina=1.2; type=Area; hold",
+            "anim=swing_sledge; damage=2.5; stamina=1.4; stagger=2; type=Area; hold",
             "anim=swing_sledge; damage=1.5; stamina=1; type=Area",
         ],
         [WeaponClass.Spears] =
@@ -121,15 +122,15 @@ internal static class Movesets
             "anim=spear_poke; damage=2; stamina=1.2; range=1.3",
             "anim=spear_poke; damage=1.4; stamina=0.9",
             "anim=spear_poke; damage=1.3; stamina=1",
-            "anim=spear_poke; damage=2.5; stamina=1.3",
+            "anim=spear_poke; damage=2.5; stamina=1.3; hold",
             "anim=spear_poke; damage=2.5; stamina=1",
         ],
         [WeaponClass.Atgeirs] =
         [
-            "anim=atgeir_secondary; damage=1; stamina=1.3; stagger=3; force=3; angle=360",
-            "anim=atgeir_attack2; damage=1.4; stamina=1",
-            "anim=atgeir_attack0; damage=1.3; stamina=1.2",
-            "anim=atgeir_attack0; damage=2; stamina=1.5",
+            "anim=atgeir_attack1; damage=1.4; stamina=1.1; range=1.1",
+            "anim=atgeir_attack1; damage=1.4; stamina=1",
+            "anim=atgeir_attack2; damage=1.3; stamina=1.2",
+            "anim=atgeir_attack2; damage=2; stamina=1.5; hold",
             "anim=atgeir_attack2; damage=2; stamina=1",
         ],
     };
@@ -150,8 +151,9 @@ internal static class Movesets
                 AttackContext context = Contexts[i];
                 Entries[(moveset.Key, context)] = config.Bind("Moveset." + moveset.Key, context.ToString(), moveset.Value[i],
                     new ConfigDescription($"The {moveset.Key} attack when {Describe(context)}: anim=<animation>; then optional "
-                        + "damage, stamina, stagger, force and range multipliers, angle (degrees) and type (Horizontal, Vertical "
-                        + "or Area). 'none' keeps the weapon's own attack. (Synced with server)",
+                        + "damage, stamina, stagger, force and range multipliers, angle (degrees), type (Horizontal, Vertical "
+                        + "or Area), speed (animation speed) and hold (in the air, holds the pose and hits on landing). "
+                        + "'none' keeps the weapon's own attack. (Synced with server)",
                         null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
             }
         }
@@ -216,6 +218,7 @@ internal static class Movesets
         if (_pending != null)
         {
             _pending.ApplyTo(clone, _pendingDamage, _pendingStamina);
+            MovesetMotion.Started(clone, _pending);
         }
 
         return clone;

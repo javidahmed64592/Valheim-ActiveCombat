@@ -34,9 +34,17 @@ What you're doing when you attack picks a different attack from your weapon's mo
 | Plunge  | Attacking while falling from 2.5 metres or more; it hits harder the further you fall. |
 | Counter | Attacking within a second of a perfect block. |
 
-Each weapon class (fists, knives, dual knives, swords, greatswords, axes, dual axes, battleaxes, maces, sledges, spears and atgeirs) has its own attack for each context, made from the game's attack animations: a sword thrusts when you sprint and slams down when you plunge, a mace plunge shakes the ground around you, and an atgeir sprint sweeps all around. Light weapons have cheap sprint and roll attacks; heavy weapons hit hardest from a plunge. Sprint and roll attacks cost more stamina in heavy armour and less in light armour. Your secondary attack is always the weapon's own.
+Each weapon class (fists, knives, dual knives, swords, greatswords, axes, dual axes, battleaxes, maces, sledges, spears and atgeirs) has its own attack for each context, made from the game's attack animations. A knife or sword lunges with a quick stab when you sprint, a battleaxe follows a roll with its overhead finisher, and an atgeir counters with its final thrust. Plunging attacks hold their pose as you fall and hit when you land. Sprint and roll attacks cost more stamina in heavy armour and less in light armour. Your secondary attack is always the weapon's own.
 
-Every moveset is a line in the config under `[Moveset.<class>]`, such as `Sprint = anim=sword_secondary; damage=1.5; stamina=1.2; angle=30`, so you can change them; `activecombat_reload` in the console loads the changes without restarting.
+Every moveset is a line in the config under `[Moveset.<class>]`, so you can change them, for example `Plunge = anim=swing_sledge; damage=2; stamina=1.5; type=Area; hold`:
+
+- `anim` is any player attack animation, combo steps included (`swing_longsword2` is a sword combo's third swing).
+- `damage`, `stamina`, `stagger`, `force` and `range` multiply the weapon's own primary attack.
+- `angle` sets the swing's arc in degrees, and `type` is `Horizontal`, `Vertical` or `Area`.
+- `speed` plays the animation faster or slower, and `hold` makes an attack in the air wait for the landing to hit.
+- `none` keeps the weapon's own attack.
+
+Console commands for trying them out: `activecombat_anim <animation>` plays any attack animation with what you're holding (with none, it lists them), `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` loads config changes without restarting.
 
 ## Stamina and Eitr
 

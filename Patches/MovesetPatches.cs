@@ -68,3 +68,36 @@ internal static class Humanoid_BlockAttack_MovesetPatch
         }
     }
 }
+
+/// <summary>A moveset attack's speed scales the animation's own speed changes.</summary>
+[HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.Speed))]
+[Feature(Movesets.Movesets.Feature)]
+internal static class CharacterAnimEvent_Speed_MovesetPatch
+{
+    private static void Prefix(CharacterAnimEvent __instance, ref float speedScale)
+    {
+        speedScale = MovesetMotion.ScaleSpeed(__instance.m_character, speedScale);
+    }
+}
+
+/// <summary>Starts a moveset attack's speed and ends its hold on landing.</summary>
+[HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.CustomFixedUpdate))]
+[Feature(Movesets.Movesets.Feature)]
+internal static class CharacterAnimEvent_CustomFixedUpdate_MovesetPatch
+{
+    private static void Postfix(CharacterAnimEvent __instance, float fixedDeltaTime)
+    {
+        MovesetMotion.FixedUpdate(__instance.m_character, __instance.m_animator, fixedDeltaTime);
+    }
+}
+
+/// <summary>A held moveset attack in the air hits on landing instead.</summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.OnAttackTrigger))]
+[Feature(Movesets.Movesets.Feature)]
+internal static class Humanoid_OnAttackTrigger_MovesetPatch
+{
+    private static bool Prefix(Humanoid __instance)
+    {
+        return MovesetMotion.AllowHit(__instance);
+    }
+}
