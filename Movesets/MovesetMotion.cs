@@ -30,6 +30,7 @@ internal static class MovesetMotion
 
     private static Attack _attack;
     private static MovesetEntry _entry;
+    private static bool _hold;
 
     /// <summary>The speed the animation itself asks for, before the entry's factor.</summary>
     private static float _clipSpeed = 1f;
@@ -43,9 +44,10 @@ internal static class MovesetMotion
     private static float _renewTime;
     private static bool _releasing;
 
-    /// <summary>The moveset attack the local player just started.</summary>
-    public static void Started(Attack attack, MovesetEntry entry)
+    /// <summary>The moveset attack the local player just started; a plunge always holds until landing.</summary>
+    public static void Started(Attack attack, MovesetEntry entry, bool plunge = false)
     {
+        _hold = entry.Hold || plunge;
         Unfreeze();
         _attack = attack;
         _entry = entry;
@@ -91,7 +93,7 @@ internal static class MovesetMotion
 
         _swinging = true;
         animator.speed = _clipSpeed * Factor;
-        if (_entry.Hold && !_holdUsed && !player.IsOnGround())
+        if (_hold && !_holdUsed && !player.IsOnGround())
         {
             _holdUsed = true;
             Freeze(player);
@@ -104,7 +106,7 @@ internal static class MovesetMotion
     /// </summary>
     public static bool AllowHit(Character character)
     {
-        if (_releasing || !IsActive(character, out Player player) || !_entry.Hold || _hitHeld || player.IsOnGround())
+        if (_releasing || !IsActive(character, out Player player) || !_hold || _hitHeld || player.IsOnGround())
         {
             return true;
         }

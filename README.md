@@ -32,11 +32,10 @@ What you're doing when you attack picks a different attack from your weapon's mo
 | ------- | ---- |
 | Sprint  | Attacking while sprinting. |
 | Roll    | Attacking out of a roll, or within 0.4 seconds of one. |
-| Jump    | Attacking in the air. |
-| Plunge  | Attacking while falling from 2.5 metres or more; it hits harder the further you fall. |
+| Jump    | Attacking in the air. It holds the top of its swing until you land. From 2.5 metres or more it's a plunge: 1.3 times the damage, more the further you fall, hitting everything around where you land. |
 | Counter | Attacking on the ground within a second of a perfect block. |
 
-Each weapon class (fists, knives, dual knives, swords, greatswords, axes, dual axes, battleaxes, maces, sledges, spears and atgeirs) has its own attack for each context, made from the game's attack animations. A knife or sword lunges with a quick stab when you sprint, a battleaxe follows a roll with its overhead finisher, and an atgeir counters with its final thrust. Plunging attacks hold the top of their swing as you fall and strike as you land. Agile attacks are quick but no stronger than a plain swing, so standing your ground hits harder: a combo's finisher still does double, and a counter after a perfect block does 1.75 times. Sprint and roll attacks cost more stamina in heavy armour and less in light armour. Your secondary attack is always the weapon's own.
+Each weapon class (fists, knives, dual knives, swords, greatswords, axes, dual axes, battleaxes, maces, sledges, spears and atgeirs) has its own attack for each context, made from the game's attack animations. A knife or sword lunges with a quick stab when you sprint, a battleaxe follows a roll with its overhead finisher, and an atgeir counters with its final thrust. Agile attacks are quick but no stronger than a plain swing, so standing your ground hits harder: a combo's finisher still does double, and a counter after a perfect block does 1.75 times. Sprint and roll attacks cost more stamina in heavy armour and less in light armour. Your secondary attack is always the weapon's own.
 
 Every moveset attack has its own section in the config, such as `[Moveset.Swords.Sprint]`, with one setting for each part of it:
 
@@ -44,6 +43,7 @@ Every moveset attack has its own section in the config, such as `[Moveset.Swords
 - `Damage`, `Stamina`, `Stagger`, `Knockback` and `Reach` multiply the weapon's own primary attack.
 - `Arc` sets the swing's arc in degrees, and `HitType` is `Horizontal`, `Vertical` or `Area`.
 - `WindupSpeed` and `SwingSpeed` play the wind-up and the swing faster or slower, so an attack can start quickly without a rushed swing.
+- Plunges are set under `[Movesets]`: `PlungeDamage`, `PlungeHeightBonus`, `PlungeHitsArea` and `AreaRadius`, the radius of area attacks for weapons that aren't sledges.
 - `HoldUntilLanding` makes an attack in the air hold the top of its wind-up until you land.
 
 Console commands for trying them out: `activecombat_anim <animation>` plays any attack animation with what you're holding (with none, it lists them), `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` loads config changes without restarting.
@@ -61,7 +61,7 @@ With a weapon in each hand you fight in a power stance, picked from the pair:
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts, ending in a double hit | Cleave with both |
 | Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's own combo with a quick off-hand stab | Leap with both blades |
 
-Each hit uses the weapon in the hand that strikes, for its damage, skill experience and durability. A hit with both hands strikes once with each weapon at half damage, and the heavy strikes with both at full damage. The combo's last hit gets your main weapon's finisher bonus, as a normal combo does. Each stance also has its own sprint, roll, jump, plunge and counter attacks, like the weapon movesets: Twin blades lunges and leaps with both blades, Twin chops and Sword pair plunge with a two-handed cleave, and Main-gauche counters a parry with a quick off-hand stab. Every step and attack is set in its own config section, such as `[Stance.TwinBlades.Step1]` or `[Stance.MainGauche.Counter]`, with its animation, which hands hit, damage, stamina and speed. Setting a stance attack's Animation to `Weapon` uses your main weapon's moveset instead.
+Each hit uses the weapon in the hand that strikes, for its damage, skill experience and durability. A hit with both hands strikes once with each weapon at half damage, and the heavy strikes with both at full damage. The combo's last hit gets your main weapon's finisher bonus, as a normal combo does. Each stance also has its own sprint, roll, jump and counter attacks, like the weapon movesets: Twin blades lunges and leaps with both blades, Twin chops and Sword pair jump and plunge with a two-handed cleave, and Main-gauche counters a parry with a quick off-hand stab. Every step and attack is set in its own config section, such as `[Stance.TwinBlades.Step1]` or `[Stance.MainGauche.Counter]`, with its animation, which hands hit, damage, stamina and speed. Setting a stance attack's Animation to `Weapon` uses your main weapon's moveset instead.
 
 ## Stamina and Eitr
 
