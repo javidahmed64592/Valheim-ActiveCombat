@@ -151,6 +151,12 @@ internal static class Movesets
 
     /// <summary>The attack the next <c>Attack.Clone()</c> in StartAttack should become, set by its prefix.</summary>
     private static MovesetEntry _pending;
+
+    /// <summary>The attack to clone in place of the one StartAttack picked: a stance heavy is built on the primary.</summary>
+    private static Attack _pendingBase;
+
+    /// <summary>The attack the last Clone made from a pending attack.</summary>
+    private static Attack _lastClone;
     private static float _pendingDamage = 1f;
     private static float _pendingStamina = 1f;
 
@@ -215,13 +221,42 @@ internal static class Movesets
     public static void BeforeStartAttack(Humanoid humanoid, bool secondaryAttack)
     {
         _pending = null;
-        if (secondaryAttack || humanoid is not Player player || player != Player.m_localPlayer || !CombatConfig.MovesetsEnabled.Value)
+        _pendingBase = null;
+        if (humanoid is not Player player || player != Player.m_localPlayer)
+        {
+            return;
+        }
+
+        AttackContext context = AttackContexts.Detect(player, out float fallen);
+        bool movesets = CombatConfig.MovesetsEnabled.Value;
+
+        // With a weapon in each hand, the heavy and the plain combo are the stance's.
+        if (secondaryAttack || context == AttackContext.None || !movesets)
+        {
+            DualWield.Stances.StanceAttack stance = DualWield.Stances.Begin(player, secondaryAttack);
+            if (stance != null && HasAnimation(player, stance.Entry.Animation))
+            {
+                _pending = stance.Entry;
+                _pendingBase = secondaryAttack ? stance.MainHand.m_shared.m_attack : null;
+                _pendingDamage = 1f;
+                _pendingStamina = 1f;
+                if (CombatConfig.ShowMovesetMessages.Value)
+                {
+                    player.Message(MessageHud.MessageType.TopLeft, stance.Describe());
+                }
+
+                return;
+            }
+
+            DualWield.Stances.Abandon();
+        }
+
+        if (secondaryAttack || !movesets)
         {
             return;
         }
 
         WeaponClass weapon = WeaponClasses.Of(player.GetCurrentWeapon());
-        AttackContext context = AttackContexts.Detect(player, out float fallen);
         if (weapon == WeaponClass.None || context == AttackContext.None
             || !Entries.TryGetValue((weapon, context), out MovesetSettings settings))
         {
@@ -286,20 +321,29 @@ internal static class Movesets
     /// <summary>In place of <c>Attack.Clone()</c> in StartAttack: the clone, turned into the pending moveset attack.</summary>
     public static Attack Clone(Attack attack)
     {
-        Attack clone = attack.Clone();
+        Attack clone = (_pending != null && _pendingBase != null ? _pendingBase : attack).Clone();
+        _lastClone = null;
         if (_pending != null)
         {
             _pending.ApplyTo(clone, _pendingDamage, _pendingStamina);
             MovesetMotion.Started(clone, _pending);
+            _lastClone = clone;
         }
 
         return clone;
     }
 
     /// <summary>After StartAttack, so nothing else picks up the pending attack.</summary>
-    public static void AfterStartAttack()
+    public static void AfterStartAttack(Humanoid humanoid)
     {
+        if (_pending != null)
+        {
+            DualWield.Stances.Started(humanoid, _lastClone);
+        }
+
         _pending = null;
+        _pendingBase = null;
+        _lastClone = null;
     }
 
     /// <summary>
