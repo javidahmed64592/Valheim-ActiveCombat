@@ -15,6 +15,7 @@ Combat stays just as dangerous, but you spend less time waiting on your stamina 
 - A roll pressed just after an attack waits for that attack instead of being cut short by it, which vanilla allows with fast weapons.
 - Armour and weapons go on and come off instantly.
 - Sheathing or drawing your weapons no longer slows you to a walk: you can run and attack straight away.
+- Sheathed weapons stay equipped when you log out, and come back in your hands. Vanilla unequips them, including when it sheathes them for you at a crafting station.
 - Crossbows, the grappling hook and Dundr load in half the time, on top of the vanilla skill bonus.
 - Loading a crossbow no longer uses stamina, so stamina keeps regenerating while you load.
 
@@ -46,6 +47,10 @@ Every moveset attack has its own section in the config, such as `[Moveset.Swords
 - `HoldUntilLanding` makes an attack in the air hold the top of its wind-up until you land.
 
 Console commands for trying them out: `activecombat_anim <animation>` plays any attack animation with what you're holding (with none, it lists them), `activecombat_testkit` (devcommands) gives one weapon of each class, and `activecombat_reload` loads config changes without restarting.
+
+## Dual Wielding
+
+Hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand, next to the one in your right. The off-hand weapon blocks and parries in place of a shield, and you stand and move in a dual-weapon pose. Changing your main weapon keeps it, and it stays in your left hand when you draw it again or load your character. Sheathed, it crosses the main weapon on your back, or hangs on your hip if it's a knife. Spears stay main-hand only. The key is `OffHandKey` under `[Dual Wield]`. Ctrl is also crouch, so switching weapons on the hotbar while crouching puts a one-handed weapon in your left hand; equip it again without crouching to move it back.
 
 ## Stamina and Eitr
 
@@ -97,14 +102,14 @@ Every change above can be tuned or turned off.
 
 ## Compatibility
 
-- Other mods that change equip or sheathing times, reload times, food, stamina and eitr regeneration, adrenaline, magic costs, fall damage, damage taken, skill experience or the skill death penalty may conflict with this mod.
+- Other mods that change what the left hand can hold, equip or sheathing times, reload times, food, stamina and eitr regeneration, adrenaline, magic costs, fall damage, damage taken, skill experience or the skill death penalty may conflict with this mod.
 - [SkillTracker](https://thunderstore.io/c/valheim/p/Aestelwen/SkillTracker/) shows the experience each hit, block and dodge gives, which makes the skill changes easy to see.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which one; the rest keeps working.
 - This mod has not been tested with a gamepad, only with keyboard and mouse.
 
 ## Uninstalling
 
-Nothing is saved to your world or character, so the mod can be removed at any time. Skill levels you earned stay, and vanilla's level curve and death penalty apply again.
+Nothing is saved to your world or character, so the mod can be removed at any time. Off-hand weapons go back to being ordinary one-handed weapons. Skill levels you earned stay, and vanilla's level curve and death penalty apply again.
 
 ## License
 

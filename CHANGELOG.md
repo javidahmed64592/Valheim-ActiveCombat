@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Dual wielding:** hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand next to another. It blocks and parries in place of a shield, you stand and move in a dual-weapon pose, and when sheathed it crosses your main weapon on your back (knives hang on your hip). Changing your main weapon keeps it, and it stays in your left hand after loading. Spears stay main-hand only. Settings: `[Dual Wield] Enabled` and `OffHandKey`. `activecombat_testkit` now also gives a second sword, axe, mace and knife.
+- **Sheathed weapons saved:** weapons that are sheathed when you log out stay equipped and come back in your hands. Vanilla unequips them, including when it sheathes them for you at a crafting station.
+
 ## 0.4.0
 
 - **Movesets:** sprinting, rolling, jumping, plunging from a height, or attacking just after a perfect block gives each weapon class its own attack, made from the game's attack animations. Plunging attacks hold their swing as you fall and strike as you land. These attacks trade power for speed: they're quick but no stronger than a plain swing, so standing your ground and countering still hit hardest. Sprint and roll attacks cost more stamina in heavy armour and less in light. Every attack has its own config section, such as `[Moveset.Swords.Sprint]`, to change its animation, damage, stamina, reach, speed and more.
