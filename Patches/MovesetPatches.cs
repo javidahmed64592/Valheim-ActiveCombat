@@ -25,9 +25,9 @@ internal static class Humanoid_StartAttack_MovesetPatch
         return Transpile.ReplaceCall(instructions, nameof(Attack.Clone), Replacement, nameof(Humanoid_StartAttack_MovesetPatch));
     }
 
-    private static void Finalizer()
+    private static void Finalizer(Humanoid __instance)
     {
-        Movesets.Movesets.AfterStartAttack();
+        Movesets.Movesets.AfterStartAttack(__instance);
     }
 }
 

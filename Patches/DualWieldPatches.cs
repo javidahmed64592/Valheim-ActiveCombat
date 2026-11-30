@@ -103,3 +103,20 @@ internal static class Humanoid_SetupAnimationState_DualWieldPatch
         }
     }
 }
+
+/// <summary>Each hit of a stance attack uses the weapon in the hand that strikes.</summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.OnAttackTrigger))]
+[HarmonyPriority(Priority.Low)]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_OnAttackTrigger_DualWieldPatch
+{
+    private static void Prefix(Humanoid __instance, bool __runOriginal, out Stances.HitState __state)
+    {
+        __state = __runOriginal ? Stances.BeforeHit(__instance) : null;
+    }
+
+    private static void Finalizer(Stances.HitState __state)
+    {
+        Stances.AfterHit(__state);
+    }
+}

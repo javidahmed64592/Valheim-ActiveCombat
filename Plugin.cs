@@ -1,4 +1,5 @@
 using ActiveCombat.Core;
+using ActiveCombat.DualWield;
 using ActiveCombat.Movement;
 using ActiveCombat.Movesets;
 
@@ -29,6 +30,7 @@ public class ActiveCombatPlugin : BaseUnityPlugin
         Log = Logger;
         CombatConfig.Bind(Config);
         Movesets.Movesets.BindConfig(Config);
+        Stances.BindConfig(Config);
         CommandManager.Instance.AddConsoleCommand(new TestKitCommand());
         CommandManager.Instance.AddConsoleCommand(new ReloadConfigCommand(Config));
         CommandManager.Instance.AddConsoleCommand(new PlayAnimationCommand());

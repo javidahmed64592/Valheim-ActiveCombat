@@ -52,6 +52,17 @@ Console commands for trying them out: `activecombat_anim <animation>` plays any 
 
 Hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand, next to the one in your right. The off-hand weapon blocks and parries in place of a shield, and you stand and move in a dual-weapon pose. Changing your main weapon keeps it, and it stays in your left hand when you draw it again or load your character. Sheathed, it crosses the main weapon on your back, or hangs on your hip if it's a knife. Spears stay main-hand only. The key is `OffHandKey` under `[Dual Wield]`. Ctrl is also crouch, so switching weapons on the hotbar while crouching puts a one-handed weapon in your left hand; equip it again without crouching to move it back.
 
+With a weapon in each hand you fight in a power stance, picked from the pair:
+
+| Stance | Weapons | Combo (left click) | Heavy (middle click) |
+| ------ | ------- | ------------------ | -------------------- |
+| Twin blades | A knife in your main hand | Right stab, left stab, both-blade finisher | Leap with both blades |
+| Twin chops | Axes and maces | Four alternating chops, the last two hitting twice | Cleave with both |
+| Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts, ending in a double hit | Cleave with both |
+| Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's own combo with a quick off-hand stab | Leap with both blades |
+
+Each hit uses the weapon in the hand that strikes, for its damage, skill experience and durability. A hit with both hands strikes once with each weapon at half damage, and the heavy strikes with both at full damage. The combo's last hit gets your main weapon's finisher bonus, as a normal combo does. Sprinting, rolling, jumping and countering still use your main weapon's moveset. Every step is set in its own config section, such as `[Stance.TwinBlades.Step1]`, with its animation, which hands hit, damage, stamina, stagger and speed.
+
 ## Stamina and Eitr
 
 - Stamina starts regenerating after half the vanilla delay.
