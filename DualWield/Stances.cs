@@ -66,6 +66,53 @@ internal static class Stances
         ], ("dual_knives_secondary", StanceHands.Both, 2f, 2f)),
     };
 
+    private static readonly AttackContext[] Contexts =
+        [AttackContext.Sprint, AttackContext.Roll, AttackContext.Jump, AttackContext.Plunge, AttackContext.Counter];
+
+    /// <summary>
+    /// Each stance's context attacks, in the order Sprint, Roll, Jump, Plunge, Counter. Damage follows the movesets:
+    /// sprint and jump as a plain swing, a roll a little less, a plunge 1.3 rising with the height, and a counter 1.75.
+    /// It's the attack's total, so a both-hand hit splits it between the weapons and a two-hit animation (dualaxes3)
+    /// deals it per hit.
+    /// </summary>
+    private static readonly Dictionary<DualStance, (MovesetEntry Entry, StanceHands Hands)[]> ContextDefaults = new()
+    {
+        [DualStance.TwinBlades] =
+        [
+            (new("dual_knives2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Both),
+            (new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.3f, Speed = 1.3f }, StanceHands.Both),
+            (new("dual_knives_secondary") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
+            (new("dual_knives_secondary") { Damage = 1.3f, Stamina = 1.4f, Hold = true }, StanceHands.Both),
+            (new("dual_knives2") { Damage = 1.75f, Stamina = 1f }, StanceHands.Both),
+        ],
+        [DualStance.TwinChops] =
+        [
+            (new("dualaxes_secondary") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f }, StanceHands.Both),
+            (new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f }, StanceHands.LeftThenRight),
+            (new("swing_axe2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
+            (new("dualaxes_secondary") { Damage = 1.3f, Stamina = 1.5f, Stagger = 1.5f, Type = MovesetAttackType.Area, Windup = 1.5f, Hold = true }, StanceHands.Both),
+            (new("dualaxes3") { Damage = 0.9f, Stamina = 1f }, StanceHands.RightThenLeft),
+        ],
+        [DualStance.SwordPair] =
+        [
+            (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
+            (new("dualaxes0") { Damage = 0.9f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Left),
+            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
+            (new("dualaxes_secondary") { Damage = 1.3f, Stamina = 1.5f, Stagger = 2f, Type = MovesetAttackType.Area, Windup = 1.5f, Hold = true }, StanceHands.Both),
+            (new("dualaxes3") { Damage = 0.9f, Stamina = 1f }, StanceHands.RightThenLeft),
+        ],
+        [DualStance.MainGauche] =
+        [
+            (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
+            (new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.15f, Speed = 1.15f }, StanceHands.Left),
+            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
+            (new("swing_longsword2") { Damage = 1.3f, Stamina = 1.4f, Stagger = 2f, Type = MovesetAttackType.Area, Hold = true }, StanceHands.Right),
+            (new("unarmed_attack1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
+        ],
+    };
+
+    private static readonly Dictionary<(DualStance, AttackContext), MovesetSettings> ContextAttacks = [];
+
     private static readonly Dictionary<DualStance, StanceStepSettings[]> Combos = [];
     private static readonly Dictionary<DualStance, StanceStepSettings> Heavies = [];
 
@@ -95,6 +142,13 @@ internal static class Stances
             (string heavy, StanceHands heavyHands, float heavyDamage, float heavyStamina) = stance.Value.Heavy;
             Heavies[stance.Key] = new StanceStepSettings(config, $"Stance.{stance.Key}.Heavy", $"{stance.Key} heavy attack",
                 heavy, heavyHands, heavyDamage, heavyStamina);
+
+            for (int i = 0; i < Contexts.Length; i++)
+            {
+                (MovesetEntry entry, StanceHands hands) = ContextDefaults[stance.Key][i];
+                ContextAttacks[(stance.Key, Contexts[i])] = new MovesetSettings(config, $"Stance.{stance.Key}.{Contexts[i]}",
+                    $"{stance.Key} attack when {Movesets.Movesets.Describe(Contexts[i])}", entry, hands);
+            }
         }
     }
 
@@ -116,7 +170,7 @@ internal static class Stances
         if (secondary)
         {
             StanceStep heavy = Heavies[stance].Step(mainHand);
-            _starting = heavy == null ? null : new StanceAttack(stance, heavy, -1, 0, mainHand);
+            _starting = heavy == null ? null : new StanceAttack(stance, heavy, -1, 0, mainHand, "heavy");
             return _starting;
         }
 
@@ -146,7 +200,31 @@ internal static class Stances
             next = 0;
         }
 
-        _starting = new StanceAttack(stance, combo[next], next, combo.Count, mainHand);
+        _starting = new StanceAttack(stance, combo[next], next, combo.Count, mainHand, $"step {next + 1}");
+        return _starting;
+    }
+
+    /// <summary>
+    /// Before StartAttack, for an attack made sprinting, rolling, jumping, plunging or countering: the stance's own
+    /// attack for it, or null when not dual wielding or when it's set to Weapon (the main-hand weapon's moveset then
+    /// plays).
+    /// </summary>
+    public static StanceAttack BeginContext(Player player, AttackContext context)
+    {
+        _starting = null;
+        DualStance stance = DualStances.Of(player);
+        if (stance == DualStance.None || !ContextAttacks.TryGetValue((stance, context), out MovesetSettings settings))
+        {
+            return null;
+        }
+
+        MovesetEntry entry = settings.Entry();
+        if (entry == null)
+        {
+            return null;
+        }
+
+        _starting = new StanceAttack(stance, new StanceStep(entry, settings.Hands), -1, 0, player.m_rightItem, context.ToString());
         return _starting;
     }
 
@@ -234,13 +312,13 @@ internal static class Stances
     }
 
     /// <summary>A stance attack: which step of which stance, the hands it hits with, and its hits so far.</summary>
-    internal sealed class StanceAttack(DualStance stance, StanceStep step, int index, int combo, ItemDrop.ItemData mainHand)
+    internal sealed class StanceAttack(DualStance stance, StanceStep step, int index, int combo, ItemDrop.ItemData mainHand, string label)
     {
         public readonly DualStance Stance = stance;
         public readonly MovesetEntry Entry = step.Entry;
         public readonly StanceHands Hands = step.Hands;
 
-        /// <summary>The combo step, from 0; -1 for the heavy.</summary>
+        /// <summary>The combo step, from 0; -1 for the heavy and context attacks, which don't chain.</summary>
         public readonly int Step = index;
         public readonly int ComboLength = combo;
 
@@ -252,7 +330,7 @@ internal static class Stances
 
         public string Describe()
         {
-            return Step < 0 ? $"{Stance} heavy: {Entry.Animation}" : $"{Stance} step {Step + 1}: {Entry.Animation}";
+            return $"{Stance} {label}: {Entry.Animation}";
         }
     }
 
