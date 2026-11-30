@@ -1,12 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
-- **Dual wielding:** hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand next to another. It blocks and parries in place of a shield, you stand and move in a dual-weapon pose, and when sheathed it crosses your main weapon on your back (knives hang on your hip). Changing your main weapon keeps it, and it stays in your left hand after loading. Spears stay main-hand only. Settings: `[Dual Wield] Enabled` and `OffHandKey`.
-- **Power stances:** with a weapon in each hand, left click is the pair's own combo and middle click a heavy with both weapons: Twin blades (a knife in the main hand), Twin chops (axes and maces), Sword pair (a sword with a sword, axe or mace) and Main-gauche (an off-hand knife). Each hit uses the weapon in the hand that strikes; both-hand hits strike with each weapon at half damage, and the heavy at full. Each stance also has its own sprint, roll, jump and counter attacks, with the movesets' damage and plunges. Each step and attack has its own config section, such as `[Stance.TwinBlades.Step1]` or `[Stance.MainGauche.Counter]`. `activecombat_testkit` now also gives a second sword, axe, mace and knife.
-- **Sheathed weapons saved:** weapons that are sheathed when you log out stay equipped and come back in your hands. Vanilla unequips them, including when it sheathes them for you at a crafting station.
-- **Jump and plunge attacks are one attack:** each weapon class and stance has a single Jump attack, which holds the top of its swing until you land. From 2.5 metres or more it's a plunge: 1.3 times the damage (`PlungeDamage`), rising with the height as before, and hitting everything around where you land (`PlungeHitsArea`). The `Plunge` config sections are removed.
-- **Fixed** area attacks being tiny for weapons other than sledges: the game sizes them by the weapon's swing width (0.2 to 0.5 metres), so a sword's area plunge hit less than its normal swing. They now reach `AreaRadius` (2.5 metres) around the impact.
+- **Dual wielding:** hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand. It blocks and parries in place of a shield, stays in your left hand when you change your main weapon or log back in, and when sheathed crosses your main weapon on your back (knives go on your hip). Spears stay main-hand only. Settings: `[Dual Wield] Enabled` and `OffHandKey`.
+- **Power stances:** with a weapon in each hand you fight in a stance picked from the pair: Twin blades, Twin chops, Sword pair or Main-gauche. Each has its own combo (left click), a heavy with both weapons (middle click), and sprint, roll, jump and counter attacks. Each hit uses the weapon in the hand that strikes, for its damage, skill experience and durability. Every attack has its own config section, such as `[Stance.TwinBlades.Step1]`.
+- **Jump and plunge are one attack:** each weapon class has a single Jump attack that holds the top of its swing until you land. From 2.5 metres or more it's a plunge: 1.3 times the damage, more the further you fall, hitting everything around where you land. Settings: `PlungeDamage` and `PlungeHitsArea` under `[Movesets]`. The `Plunge` config sections are removed.
+- **Sheathed weapons stay equipped** when you log out, including when the game sheathes them for you at a crafting station.
+- **Fixed** area attacks being smaller than a normal swing for every weapon but sledges. They now reach 2.5 metres around the impact (`AreaRadius`).
+- `activecombat_testkit` also gives a second sword, axe, mace and knife, for dual wielding.
 
 ## 0.4.0
 
