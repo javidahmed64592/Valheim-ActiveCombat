@@ -20,6 +20,9 @@ internal static class CombatConfig
     public static ConfigEntry<float> CounterWindow;
     public static ConfigEntry<float> PlungeMinHeight;
     public static ConfigEntry<float> PlungeHeightBonus;
+    public static ConfigEntry<float> PlungeDamage;
+    public static ConfigEntry<bool> PlungeHitsArea;
+    public static ConfigEntry<float> AreaRadius;
     public static ConfigEntry<float> ArmourStaminaScale;
     public static ConfigEntry<bool> ShowMovesetMessages;
 
@@ -111,10 +114,19 @@ internal static class CombatConfig
             new ConfigDescription("Seconds after a perfect block that an attack is a counter. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 3f), Synced()));
         PlungeMinHeight = config.Bind("Movesets", "PlungeMinHeight", 2.5f,
-            new ConfigDescription("Metres you must have fallen for an attack in the air to be a plunge rather than a jump attack. (Synced with server)",
+            new ConfigDescription("Metres you must have fallen for an attack in the air to be a plunge: the jump attack made stronger (see PlungeDamage). (Synced with server)",
                 new AcceptableValueRange<float>(1f, 10f), Synced()));
+        PlungeDamage = config.Bind("Movesets", "PlungeDamage", 1.3f,
+            new ConfigDescription("A plunge's damage, times the jump attack's, before the height bonus. (Synced with server)",
+                new AcceptableValueRange<float>(1f, 5f), Synced()));
+        PlungeHitsArea = config.Bind("Movesets", "PlungeHitsArea", true,
+            new ConfigDescription("A plunge hits everything around where you land (see AreaRadius). Off, it hits like the jump attack. (Synced with server)",
+                null, Synced()));
+        AreaRadius = config.Bind("Movesets", "AreaRadius", 2.5f,
+            new ConfigDescription("The radius in metres of an attack that hits an area (HitType Area, or a plunge), for weapons whose own attack isn't one. Sledges keep their own 4 metres. (Synced with server)",
+                new AcceptableValueRange<float>(1f, 5f), Synced()));
         PlungeHeightBonus = config.Bind("Movesets", "PlungeHeightBonus", 0.5f,
-            new ConfigDescription("Extra plunge damage for falling further: none at PlungeMinHeight, this share more 10 metres above it, so 0.5 is +50%. (Synced with server)",
+            new ConfigDescription("Extra plunge damage for falling further, on top of PlungeDamage: none at PlungeMinHeight, this share more 10 metres above it, so 0.5 is +50%. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 2f), Synced()));
         ArmourStaminaScale = config.Bind("Movesets", "ArmourStaminaScale", 3f,
             new ConfigDescription("How much your armour's movement penalty changes the stamina of sprint and roll attacks: the cost is multiplied by 1 minus this times the armour's total movement modifier (weapons and shields don't count). At 3, heavy chest and legs (-10%) cost 30% more and a full Fenris set (+9%) 27% less. 0 turns it off. (Synced with server)",

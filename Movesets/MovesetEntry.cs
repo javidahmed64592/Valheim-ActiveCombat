@@ -56,12 +56,36 @@ internal sealed class MovesetEntry(string animation)
             attack.m_attackAngle = Angle;
         }
 
-        attack.m_attackType = Type switch
+        if (Type == MovesetAttackType.Area)
         {
-            MovesetAttackType.Horizontal => Attack.AttackType.Horizontal,
-            MovesetAttackType.Vertical => Attack.AttackType.Vertical,
-            MovesetAttackType.Area => Attack.AttackType.Area,
-            _ => attack.m_attackType,
-        };
+            MakeArea(attack);
+        }
+        else
+        {
+            attack.m_attackType = Type switch
+            {
+                MovesetAttackType.Horizontal => Attack.AttackType.Horizontal,
+                MovesetAttackType.Vertical => Attack.AttackType.Vertical,
+                _ => attack.m_attackType,
+            };
+        }
+    }
+
+    /// <summary>
+    /// Makes the attack hit everything around its impact. The game's area hit is a sphere the attack's reach ahead with
+    /// the attack's ray width as its radius: 4 metres for a sledge, but 0.2 to 0.5 for other weapons, which would be
+    /// smaller than their swing. So an attack that isn't an area attack already gets
+    /// <see cref="Core.CombatConfig.AreaRadius"/> as its radius, centred a metre and a half ahead.
+    /// </summary>
+    public static void MakeArea(Attack attack)
+    {
+        if (attack.m_attackType == Attack.AttackType.Area)
+        {
+            return;
+        }
+
+        attack.m_attackType = Attack.AttackType.Area;
+        attack.m_attackRayWidth = UnityEngine.Mathf.Max(attack.m_attackRayWidth, Core.CombatConfig.AreaRadius.Value);
+        attack.m_attackRange = UnityEngine.Mathf.Min(attack.m_attackRange, 1.5f);
     }
 }

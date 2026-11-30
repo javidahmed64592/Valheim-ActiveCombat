@@ -67,11 +67,12 @@ internal static class Stances
     };
 
     private static readonly AttackContext[] Contexts =
-        [AttackContext.Sprint, AttackContext.Roll, AttackContext.Jump, AttackContext.Plunge, AttackContext.Counter];
+        [AttackContext.Sprint, AttackContext.Roll, AttackContext.Jump, AttackContext.Counter];
 
     /// <summary>
-    /// Each stance's context attacks, in the order Sprint, Roll, Jump, Plunge, Counter. Damage follows the movesets:
-    /// sprint and jump as a plain swing, a roll a little less, a plunge 1.3 rising with the height, and a counter 1.75.
+    /// Each stance's context attacks, in the order Sprint, Roll, Jump, Counter. Damage follows the movesets: sprint and
+    /// jump as a plain swing, a roll a little less, and a counter 1.75. The jump attack holds until landing, and from a
+    /// height it's a plunge, stronger and hitting all around (see Movesets.PlungeDamage).
     /// It's the attack's total, so a both-hand hit splits it between the weapons and a two-hit animation (dualaxes3)
     /// deals it per hit.
     /// </summary>
@@ -81,32 +82,28 @@ internal static class Stances
         [
             (new("dual_knives2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Both),
             (new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.3f, Speed = 1.3f }, StanceHands.Both),
-            (new("dual_knives_secondary") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
-            (new("dual_knives_secondary") { Damage = 1.3f, Stamina = 1.4f, Hold = true }, StanceHands.Both),
+            (new("dual_knives_secondary") { Damage = 1f, Stamina = 1.2f, Hold = true }, StanceHands.Both),
             (new("dual_knives2") { Damage = 1.75f, Stamina = 1f }, StanceHands.Both),
         ],
         [DualStance.TwinChops] =
         [
             (new("dualaxes_secondary") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f }, StanceHands.Both),
             (new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f }, StanceHands.LeftThenRight),
-            (new("swing_axe2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
-            (new("dualaxes_secondary") { Damage = 1.3f, Stamina = 1.5f, Stagger = 1.5f, Type = MovesetAttackType.Area, Windup = 1.5f, Hold = true }, StanceHands.Both),
+            (new("dualaxes_secondary") { Damage = 1f, Stamina = 1.2f, Windup = 1.5f, Hold = true }, StanceHands.Both),
             (new("dualaxes3") { Damage = 0.9f, Stamina = 1f }, StanceHands.RightThenLeft),
         ],
         [DualStance.SwordPair] =
         [
             (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
             (new("dualaxes0") { Damage = 0.9f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Left),
-            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
-            (new("dualaxes_secondary") { Damage = 1.3f, Stamina = 1.5f, Stagger = 2f, Type = MovesetAttackType.Area, Windup = 1.5f, Hold = true }, StanceHands.Both),
+            (new("dualaxes_secondary") { Damage = 1f, Stamina = 1.2f, Windup = 1.5f, Hold = true }, StanceHands.Both),
             (new("dualaxes3") { Damage = 0.9f, Stamina = 1f }, StanceHands.RightThenLeft),
         ],
         [DualStance.MainGauche] =
         [
             (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
             (new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.15f, Speed = 1.15f }, StanceHands.Left),
-            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
-            (new("swing_longsword2") { Damage = 1.3f, Stamina = 1.4f, Stagger = 2f, Type = MovesetAttackType.Area, Hold = true }, StanceHands.Right),
+            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Hold = true }, StanceHands.Right),
             (new("unarmed_attack1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
         ],
     };
@@ -213,7 +210,7 @@ internal static class Stances
     {
         _starting = null;
         DualStance stance = DualStances.Of(player);
-        if (stance == DualStance.None || !ContextAttacks.TryGetValue((stance, context), out MovesetSettings settings))
+        if (stance == DualStance.None || !ContextAttacks.TryGetValue((stance, AttackContexts.Setting(context)), out MovesetSettings settings))
         {
             return null;
         }

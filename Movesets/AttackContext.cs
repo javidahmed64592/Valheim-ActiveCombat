@@ -45,6 +45,12 @@ internal static class AttackContexts
     }
 
     /// <summary>The context of an attack the player starts now, and for a plunge how far they've fallen.</summary>
+    /// <summary>The config attack for a context: a plunge is the jump attack, made stronger.</summary>
+    public static AttackContext Setting(AttackContext context)
+    {
+        return context == AttackContext.Plunge ? AttackContext.Jump : context;
+    }
+
     public static AttackContext Detect(Player player, out float fallen)
     {
         fallen = 0f;
