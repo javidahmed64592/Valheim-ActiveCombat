@@ -202,7 +202,7 @@ internal static class Movesets
         config.Save();
     }
 
-    private static string Describe(AttackContext context)
+    internal static string Describe(AttackContext context)
     {
         return context switch
         {
@@ -229,6 +229,26 @@ internal static class Movesets
 
         AttackContext context = AttackContexts.Detect(player, out float fallen);
         bool movesets = CombatConfig.MovesetsEnabled.Value;
+
+        // With a weapon in each hand, attacks on the move are the stance's own.
+        if (movesets && !secondaryAttack && context != AttackContext.None)
+        {
+            DualWield.Stances.StanceAttack stance = DualWield.Stances.BeginContext(player, context);
+            if (stance != null && HasAnimation(player, stance.Entry.Animation))
+            {
+                _pending = stance.Entry;
+                _pendingDamage = context == AttackContext.Plunge ? PlungeBonus(fallen) : 1f;
+                _pendingStamina = context is AttackContext.Sprint or AttackContext.Roll ? ArmourStamina(player) : 1f;
+                if (CombatConfig.ShowMovesetMessages.Value)
+                {
+                    player.Message(MessageHud.MessageType.TopLeft, stance.Describe());
+                }
+
+                return;
+            }
+
+            DualWield.Stances.Abandon();
+        }
 
         // With a weapon in each hand, the heavy and the plain combo are the stance's.
         if (secondaryAttack || context == AttackContext.None || !movesets)

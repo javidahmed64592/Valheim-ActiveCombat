@@ -61,7 +61,7 @@ With a weapon in each hand you fight in a power stance, picked from the pair:
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts, ending in a double hit | Cleave with both |
 | Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's own combo with a quick off-hand stab | Leap with both blades |
 
-Each hit uses the weapon in the hand that strikes, for its damage, skill experience and durability. A hit with both hands strikes once with each weapon at half damage, and the heavy strikes with both at full damage. The combo's last hit gets your main weapon's finisher bonus, as a normal combo does. Sprinting, rolling, jumping and countering still use your main weapon's moveset. Every step is set in its own config section, such as `[Stance.TwinBlades.Step1]`, with its animation, which hands hit, damage, stamina, stagger and speed.
+Each hit uses the weapon in the hand that strikes, for its damage, skill experience and durability. A hit with both hands strikes once with each weapon at half damage, and the heavy strikes with both at full damage. The combo's last hit gets your main weapon's finisher bonus, as a normal combo does. Each stance also has its own sprint, roll, jump, plunge and counter attacks, like the weapon movesets: Twin blades lunges and leaps with both blades, Twin chops and Sword pair plunge with a two-handed cleave, and Main-gauche counters a parry with a quick off-hand stab. Every step and attack is set in its own config section, such as `[Stance.TwinBlades.Step1]` or `[Stance.MainGauche.Counter]`, with its animation, which hands hit, damage, stamina and speed. Setting a stance attack's Animation to `Weapon` uses your main weapon's moveset instead.
 
 ## Stamina and Eitr
 

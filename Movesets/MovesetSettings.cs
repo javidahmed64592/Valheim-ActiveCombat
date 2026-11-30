@@ -1,3 +1,5 @@
+using ActiveCombat.DualWield;
+
 using BepInEx.Configuration;
 
 namespace ActiveCombat.Movesets;
@@ -20,8 +22,13 @@ internal sealed class MovesetSettings
     private readonly ConfigEntry<float> _windup;
     private readonly ConfigEntry<float> _speed;
     private readonly ConfigEntry<bool> _hold;
+    private readonly ConfigEntry<StanceHands> _hands;
 
-    public MovesetSettings(ConfigFile config, string section, string attack, MovesetEntry defaults)
+    /// <summary>
+    /// Binds the attack's fields. With <paramref name="hands"/>, for a dual-wield stance, it also has a Hands field
+    /// saying which weapon each hit uses.
+    /// </summary>
+    public MovesetSettings(ConfigFile config, string section, string attack, MovesetEntry defaults, StanceHands? hands = null)
     {
         int order = 100;
         ConfigDescription Describe(string text, AcceptableValueBase range = null)
@@ -34,6 +41,13 @@ internal sealed class MovesetSettings
         _animation = config.Bind(section, "Animation", defaults?.Animation ?? MovesetAnimations.Weapon,
             Describe($"The animation of the {attack}. Weapon plays the weapon's own attack instead, and the rest of this "
                 + "section is ignored. Try them in game with activecombat_anim.", new AcceptableValueList<string>(animations)));
+        if (hands.HasValue)
+        {
+            _hands = config.Bind(section, "Hands", hands.Value,
+                Describe("Which weapon each hit uses: Right (main hand), Left (off-hand), Both (each weapon deals half the "
+                    + "damage), or RightThenLeft and LeftThenRight for animations that hit twice."));
+        }
+
         _damage = config.Bind(section, "Damage", defaults?.Damage ?? 1f,
             Describe("Damage, times the weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
         _stamina = config.Bind(section, "Stamina", defaults?.Stamina ?? 1f,
@@ -59,6 +73,9 @@ internal sealed class MovesetSettings
     }
 
     /// <summary>The attack as set now, or null for the weapon's own.</summary>
+    /// <summary>Which weapon each hit uses, for a stance attack.</summary>
+    public StanceHands Hands => _hands?.Value ?? StanceHands.Right;
+
     public MovesetEntry Entry()
     {
         string animation = _animation.Value?.Trim();
