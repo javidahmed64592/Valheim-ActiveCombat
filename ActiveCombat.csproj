@@ -3,8 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>ActiveCombat</AssemblyName>
-    <Description>Smoother, more active combat: attacks that change with how you move, stamina that keeps flowing, and skills that grow faster the harder you fight.</Description>
-    <Version>0.4.0</Version>
+    <Description>Smoother, more active combat: attacks that change with how you move, dual wielding, stamina that keeps flowing, and skills that grow faster the harder you fight.</Description>
+    <Version>0.5.0</Version>
     <LangVersion>latest</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
