@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **For other mods:** `ActiveCombat.Api.ActiveCombatApi` lets a mod add weapon classes with their own movesets (in that mod's config file), put any item in a class, let movesets use attack animations the mod plays itself, give its skills ActiveCombat's progression, and check whether a moveset attack is running. Animations other mods add show up in every moveset's Animation setting.
+- **For other mods:** `ActiveCombat.Api.ActiveCombatApi` lets a mod add weapon classes with their own movesets (in that mod's config file) that can be dual wielded like swords, axes, maces or knives, put any item in a class, let movesets use attack animations the mod plays itself, give its skills ActiveCombat's progression, and check whether a moveset attack is running. Animations other mods add show up in every moveset's Animation setting.
 - **Weight classes** now go by weapon class instead of attack animation. Vanilla weapons are unchanged, but two-handed weapons from other mods that only borrow a battleaxe or greatsword animation no longer get those penalties.
 - `activecombat_testkit` and `activecombat_reload` include weapon classes other mods add.
 

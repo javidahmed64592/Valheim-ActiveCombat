@@ -36,38 +36,45 @@ public static class ActiveCombatApi
     /// <para>
     /// Adds a weapon class with its own moveset. Its attacks get config sections in <paramref name="config"/> (your
     /// plugin's Config), named like the built-in ones: <c>[Moveset.&lt;name&gt;.Sprint]</c>, <c>.Roll</c>,
-    /// <c>.Jump</c> and <c>.Counter</c>. Each attack is a <see cref="MovesetEntry"/>, or null to keep the weapon's own
-    /// attack in that context. Jump attacks become plunges from a height, as for every class.
-    /// </para>
-    /// <para>
-    /// Weapons join the class through <see cref="SetWeaponClass"/>. They aren't dual wielded: the left hand takes only
-    /// the built-in one-handed swords, axes, maces and knives.
+    /// <c>.Jump</c> and <c>.Counter</c>. Jump attacks become plunges from a height, as for every class. Weapons join
+    /// the class through <see cref="SetWeaponClass"/>.
     /// </para>
     /// </summary>
     /// <param name="config">The config file the moveset is saved in, normally your plugin's Config.</param>
-    /// <param name="name">Letters and digits, starting with a letter, and not a class that exists already.</param>
-    /// <param name="movementModifier">
-    /// How much every weapon in the class slows you while ActiveCombat's weight classes are on, replacing its own
-    /// movement modifier: −0.1 is 10% slower. Null keeps each weapon's own.
-    /// </param>
-    /// <param name="testKitPrefab">A weapon of the class for <c>activecombat_testkit</c> to give, or null.</param>
-    /// <exception cref="ArgumentNullException">No config file given.</exception>
-    /// <exception cref="ArgumentException">The name isn't valid, or a class with it exists already.</exception>
-    public static void AddWeaponClass(ConfigFile config, string name, MovesetEntry sprint, MovesetEntry roll,
-        MovesetEntry jump, MovesetEntry counter, float? movementModifier = null, string testKitPrefab = null)
+    /// <param name="definition">The class: its name, starting moveset, weight and dual wielding.</param>
+    /// <exception cref="ArgumentNullException">No config file or definition given.</exception>
+    /// <exception cref="ArgumentException">
+    /// The name isn't valid or a class with it exists already, or <see cref="WeaponClassDefinition.DualWieldAs"/>
+    /// isn't one of Swords, Axes, Maces or Knives.
+    /// </exception>
+    public static void AddWeaponClass(ConfigFile config, WeaponClassDefinition definition)
     {
         if (config == null)
         {
             throw new ArgumentNullException(nameof(config));
         }
 
-        if (name == null || !ClassName.IsMatch(name) || name.Equals(WeaponClass.None.Name, StringComparison.OrdinalIgnoreCase))
+        if (definition == null)
         {
-            throw new ArgumentException($"'{name}' isn't a valid weapon class name: use letters and digits, starting with a letter.", nameof(name));
+            throw new ArgumentNullException(nameof(definition));
         }
 
-        WeaponClass weapon = WeaponClass.Add(name, movementModifier);
-        Movesets.Movesets.AddClass(config, weapon, [sprint, roll, jump, counter], testKitPrefab);
+        string name = definition.Name;
+        if (name == null || !ClassName.IsMatch(name) || name.Equals(WeaponClass.None.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"'{name}' isn't a valid weapon class name: use letters and digits, starting with a letter.", nameof(definition));
+        }
+
+        WeaponClass dualWieldAs = null;
+        if (!string.IsNullOrEmpty(definition.DualWieldAs))
+        {
+            dualWieldAs = Array.Find(WeaponClass.OneHanded, weapon => weapon == WeaponClass.Named(definition.DualWieldAs))
+                ?? throw new ArgumentException($"{name} can't be dual wielded as '{definition.DualWieldAs}': use Swords, Axes, Maces or Knives.", nameof(definition));
+        }
+
+        WeaponClass added = WeaponClass.Add(name, definition.MovementModifier, dualWieldAs);
+        Movesets.Movesets.AddClass(config, added, [definition.Sprint, definition.Roll, definition.Jump, definition.Counter],
+            definition.TestKitPrefab);
     }
 
     /// <summary>

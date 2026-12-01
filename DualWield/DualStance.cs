@@ -49,8 +49,8 @@ internal static class DualStances
             return DualStance.None;
         }
 
-        WeaponClass right = WeaponClasses.Of(humanoid.m_rightItem);
-        WeaponClass left = WeaponClasses.Of(humanoid.m_leftItem);
+        WeaponClass right = WeaponClasses.DualWieldAs(humanoid.m_rightItem);
+        WeaponClass left = WeaponClasses.DualWieldAs(humanoid.m_leftItem);
         return right switch
         {
             _ when right == WeaponClass.Knives => DualStance.TwinBlades,

@@ -10,8 +10,11 @@ namespace ActiveCombat.Movesets;
 /// </summary>
 internal sealed class WeaponClass
 {
-    /// <summary>Every class by name. Declared before the built-in classes, which add themselves to it.</summary>
-    private static readonly Dictionary<string, WeaponClass> ByName = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Every class by its name in upper case, so names differing only in case are the same class. Declared before the
+    /// built-in classes, which add themselves to it.
+    /// </summary>
+    private static readonly Dictionary<string, WeaponClass> ByName = [];
 
     public static readonly WeaponClass None = new("None");
     public static readonly WeaponClass Fists = new("Fists");
@@ -27,10 +30,13 @@ internal sealed class WeaponClass
     public static readonly WeaponClass Spears = new("Spears");
     public static readonly WeaponClass Atgeirs = new("Atgeirs");
 
+    /// <summary>The built-in classes a weapon can be dual wielded as.</summary>
+    public static readonly WeaponClass[] OneHanded = [Swords, Axes, Maces, Knives];
+
     private WeaponClass(string name)
     {
         Name = name;
-        ByName[name] = this;
+        ByName[name.ToUpperInvariant()] = this;
     }
 
     /// <summary>The class's name, as in its config sections, such as <c>[Moveset.Swords.Sprint]</c>.</summary>
@@ -42,6 +48,13 @@ internal sealed class WeaponClass
     /// </summary>
     public float? MovementModifier { get; private set; }
 
+    /// <summary>
+    /// The built-in one-handed class whose stances, pose and sheath the class's one-handed weapons use when dual
+    /// wielded: itself for swords, axes, maces and knives, the class another mod chose for its own, or null when
+    /// the class can't be dual wielded.
+    /// </summary>
+    public WeaponClass DualWieldAs { get; private set; }
+
     public override string ToString()
     {
         return Name;
@@ -50,16 +63,24 @@ internal sealed class WeaponClass
     /// <summary>The class with this name, ignoring case, or null.</summary>
     public static WeaponClass Named(string name)
     {
-        return name != null && ByName.TryGetValue(name, out WeaponClass found) ? found : null;
+        return name != null && ByName.TryGetValue(name.ToUpperInvariant(), out WeaponClass found) ? found : null;
     }
 
     /// <summary>Adds a class from another mod. The name must be new.</summary>
     /// <exception cref="ArgumentException">There's already a class with this name.</exception>
-    public static WeaponClass Add(string name, float? movementModifier)
+    public static WeaponClass Add(string name, float? movementModifier, WeaponClass dualWieldAs)
     {
-        return ByName.ContainsKey(name)
+        return Named(name) != null
             ? throw new ArgumentException($"There's already a weapon class named {name}.", nameof(name))
-            : new WeaponClass(name) { MovementModifier = movementModifier };
+            : new WeaponClass(name) { MovementModifier = movementModifier, DualWieldAs = dualWieldAs };
+    }
+
+    static WeaponClass()
+    {
+        foreach (WeaponClass weapon in OneHanded)
+        {
+            weapon.DualWieldAs = weapon;
+        }
     }
 }
 
@@ -127,5 +148,14 @@ internal static class WeaponClasses
             Skills.SkillType.Polearms => WeaponClass.Atgeirs,
             _ => WeaponClass.None,
         };
+    }
+
+    /// <summary>
+    /// The built-in one-handed class the item fights as when dual wielded (see <see cref="WeaponClass.DualWieldAs"/>),
+    /// or null.
+    /// </summary>
+    public static WeaponClass DualWieldAs(ItemDrop.ItemData item)
+    {
+        return Of(item).DualWieldAs;
     }
 }
