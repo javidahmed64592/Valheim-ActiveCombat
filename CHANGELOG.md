@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **For other mods:** `ActiveCombat.Api.ActiveCombatApi` lets a mod add weapon classes with their own movesets (in that mod's config file), put any item in a class, let movesets use attack animations the mod plays itself, give its skills ActiveCombat's progression, and check whether a moveset attack is running. Animations other mods add show up in every moveset's Animation setting.
+- **Weight classes** now go by weapon class instead of attack animation. Vanilla weapons are unchanged, but two-handed weapons from other mods that only borrow a battleaxe or greatsword animation no longer get those penalties.
+- `activecombat_testkit` and `activecombat_reload` include weapon classes other mods add.
+
 ## 0.5.0
 
 - **Dual wielding:** hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand. It blocks and parries in place of a shield, stays in your left hand when you change your main weapon or log back in, and when sheathed crosses your main weapon on your back (knives go on your hip). Spears stay main-hand only. Settings: `[Dual Wield] Enabled` and `OffHandKey`.

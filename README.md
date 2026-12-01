@@ -45,7 +45,7 @@ Attacks on the move are quick but no stronger than a plain swing, so standing yo
 
 ## Weight Classes
 
-Weapons and shields slow you by their weight: knives none, one-handed weapons 5%, greatswords 10%, battleaxes and sledges 15%, bucklers 2%. A second weapon in your off-hand adds its own.
+Weapons and shields slow you by their weight: knives none, one-handed weapons 5%, greatswords 10%, battleaxes and sledges 15%, bucklers 2%. A second weapon in your off-hand adds its own. Two-handed weapons from other mods keep their own penalty unless they're one of these classes.
 
 ## Flow
 
@@ -88,6 +88,7 @@ Console commands for trying them out (devcommands): `activecombat_testkit` gives
 
 - Other mods that change the left hand, equip or reload times, food, stamina, eitr, adrenaline, magic costs, fall damage, damage taken or skill experience may conflict with this mod.
 - [SkillTracker](https://thunderstore.io/c/valheim/p/Aestelwen/SkillTracker/) shows the experience each hit, block and dodge gives.
+- Weapons from other mods get a moveset when they're like a game weapon (the same skill and attack), and otherwise attack as their mod made them. Mods can add their own weapon classes, animations and skills through [`ActiveCombatApi`](Api/ActiveCombatApi.cs); its comments say how.
 - Ctrl is also crouch, so swapping weapons on the hotbar while crouching puts one-handed weapons in your off-hand. The key can be changed with `OffHandKey`.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which; the rest keeps working.
 - This mod has not been tested with a gamepad, only with keyboard and mouse.

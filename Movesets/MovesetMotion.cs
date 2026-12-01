@@ -65,6 +65,12 @@ internal static class MovesetMotion
             && !_attack.IsDone();
     }
 
+    /// <summary>The character is the local player in a moveset or stance attack, whose animation speed this mod sets.</summary>
+    public static bool IsRunning(Character character)
+    {
+        return IsActive(character, out _);
+    }
+
     private static float Factor => _swinging ? _entry.Speed : _entry.Windup;
 
     /// <summary>The animation's own speed changes during a moveset attack, scaled for the part it's in.</summary>

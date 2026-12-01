@@ -158,20 +158,68 @@ internal static class Movesets
     /// Binds every moveset attack in its own section, <c>[Moveset.&lt;Class&gt;.&lt;Context&gt;]</c>, and drops the
     /// single-line entries earlier test builds wrote under <c>[Moveset.&lt;Class&gt;]</c> and the old plunge sections.
     /// </summary>
+    /// <remarks>
+    /// Runs in the plugin's Start, after every plugin's Awake, so the animation lists offered in each section include
+    /// those other mods add, and their weapon classes are bound with the built-in ones.
+    /// </remarks>
     public static void BindConfig(ConfigFile config)
     {
         foreach (KeyValuePair<WeaponClass, MovesetEntry[]> moveset in Defaults)
         {
-            for (int i = 0; i < Contexts.Length; i++)
-            {
-                AttackContext context = Contexts[i];
-                Entries[(moveset.Key, context)] = new MovesetSettings(config, $"Moveset.{moveset.Key}.{context}",
-                    $"{moveset.Key} attack when {Describe(context)}", moveset.Value[i]);
-            }
+            Bind(config, moveset.Key, moveset.Value);
         }
 
         RemoveOldEntries(config);
+        IsBound = true;
+        foreach (AddedClass added in Added)
+        {
+            Bind(added.Config, added.Class, added.Defaults);
+        }
     }
+
+    private static void Bind(ConfigFile config, WeaponClass weapon, MovesetEntry[] defaults)
+    {
+        for (int i = 0; i < Contexts.Length; i++)
+        {
+            AttackContext context = Contexts[i];
+            Entries[(weapon, context)] = new MovesetSettings(config, $"Moveset.{weapon}.{context}",
+                $"{weapon} attack when {Describe(context)}", defaults[i]);
+        }
+    }
+
+    /// <summary>A weapon class another mod added, with its starting moveset and the config file it lives in.</summary>
+    private sealed class AddedClass(ConfigFile config, WeaponClass weapon, MovesetEntry[] defaults, string testKitPrefab)
+    {
+        public ConfigFile Config { get; } = config;
+        public WeaponClass Class { get; } = weapon;
+        public MovesetEntry[] Defaults { get; } = defaults;
+        public string TestKitPrefab { get; } = testKitPrefab;
+    }
+
+    private static readonly List<AddedClass> Added = [];
+
+    /// <summary>The built-in movesets are bound, so classes added from now on are bound straight away.</summary>
+    public static bool IsBound { get; private set; }
+
+    /// <summary>
+    /// Adds another mod's weapon class, with its sprint, roll, jump and counter attacks in that order (null for the
+    /// weapon's own), bound in that mod's config file.
+    /// </summary>
+    public static void AddClass(ConfigFile config, WeaponClass weapon, MovesetEntry[] defaults, string testKitPrefab)
+    {
+        AddedClass added = new(config, weapon, defaults, testKitPrefab);
+        Added.Add(added);
+        if (IsBound)
+        {
+            Bind(config, weapon, defaults);
+        }
+    }
+
+    /// <summary>The config files other mods' weapon classes live in, so reloading the config reloads them too.</summary>
+    public static IEnumerable<ConfigFile> AddedConfigs => Added.Select(added => added.Config).Distinct();
+
+    /// <summary>A weapon of each class other mods added, for the test kit.</summary>
+    public static IEnumerable<string> AddedTestKit => Added.Select(added => added.TestKitPrefab).Where(prefab => !string.IsNullOrEmpty(prefab));
 
     /// <summary>Forgets the old one-line moveset entries still in the file, so they aren't written back.</summary>
     private static void RemoveOldEntries(ConfigFile config)
@@ -337,7 +385,8 @@ internal static class Movesets
             }
         }
 
-        return _triggers.Contains(Animator.StringToHash(animation));
+        // Other mods' animations are played by those mods, so the animator has no trigger for them.
+        return _triggers.Contains(Animator.StringToHash(animation)) || MovesetAnimations.IsAdded(animation);
     }
 
     /// <summary>In place of <c>Attack.Clone()</c> in StartAttack: the clone, turned into the pending moveset attack.</summary>
@@ -397,7 +446,4 @@ internal static class Movesets
 
         return Mathf.Clamp(1f - (CombatConfig.ArmourStaminaScale.Value * modifier), 0.5f, 2f);
     }
-
-    /// <summary>Every weapon class with a moveset, for the test kit.</summary>
-    public static IEnumerable<WeaponClass> Classes => Defaults.Keys;
 }

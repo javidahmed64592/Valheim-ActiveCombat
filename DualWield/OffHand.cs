@@ -39,9 +39,13 @@ internal static class OffHand
     /// <summary>A sword, axe, mace or knife held in one hand.</summary>
     public static bool IsEligible(ItemDrop.ItemData item)
     {
-        return item != null
-            && item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon
-            && WeaponClasses.Of(item) is WeaponClass.Swords or WeaponClass.Axes or WeaponClass.Maces or WeaponClass.Knives;
+        if (item == null || item.m_shared.m_itemType != ItemDrop.ItemData.ItemType.OneHandedWeapon)
+        {
+            return false;
+        }
+
+        WeaponClass weapon = WeaponClasses.Of(item);
+        return weapon == WeaponClass.Swords || weapon == WeaponClass.Axes || weapon == WeaponClass.Maces || weapon == WeaponClass.Knives;
     }
 
     public static bool IsMarked(ItemDrop.ItemData item)
