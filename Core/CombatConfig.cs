@@ -108,8 +108,8 @@ internal static class CombatConfig
             new ConfigDescription("How long after a roll's tumble ends you must wait to attack, in seconds, at Dodge skill 0. It shrinks with your skill and is gone at 100, so you can attack as soon as you're back on your feet. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 0.5f), Synced()));
 
-        MovesetsEnabled = config.Bind("Movesets", "Enabled", false,
-            new ConfigDescription("Turn on for movesets: what you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each attack has its own section, such as [Moveset.Swords.Sprint]. Off, every attack is the weapon's own. The four settings below choose which parts of a moveset attack apply. (Synced with server)",
+        MovesetsEnabled = config.Bind("Movesets", "Enabled", true,
+            new ConfigDescription("Movesets: what you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each attack has its own section, such as [Moveset.Swords.Sprint]. Off, every attack is the weapon's own. The four settings below choose which parts of a moveset attack apply. (Synced with server)",
                 null, Synced()));
         MovesetAnimations = config.Bind("Movesets", "Animations", true,
             new ConfigDescription("Moveset attacks play their own animation. Off, they play the weapon's own attack. (Synced with server)",

@@ -97,7 +97,7 @@ internal static class ConfigMigration
 
         config.SaveOnConfigSet = save;
         config.Save();
-        ActiveCombatPlugin.Log.LogInfo($"Moved {moved.Count} settings left at an old default to the new default.");
+        ActiveCombatPlugin.Log.LogInfo($"Moved {moved.Count} {(moved.Count == 1 ? "setting" : "settings")} left at an old default to the new default.");
     }
 
     /// <summary>The saved text and the value are the same setting, compared as the entry's type.</summary>

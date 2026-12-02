@@ -43,7 +43,7 @@ What you're doing when you attack changes the attack. Every weapon class, from f
 
 Attacks on the move are quick but no stronger than a plain swing, so standing your ground still hits hardest: combo finishers do double damage and counters reward a good block. Sprint and roll attacks cost more stamina in heavy armour and less in light.
 
-Movesets are off unless you turn them on with `[Movesets] Enabled`. Four switches next to it choose which parts apply, so you can keep one and leave the rest as the weapon's own: `Animations`, `DamageAndStamina`, `WeaponModifiers` (stagger, knockback, reach, arc and hit type) and `AnimationModifiers` (wind-up and swing speed, a plunge holding until landing).
+`[Movesets] Enabled` turns movesets off. Four switches next to it choose which parts apply, so you can keep one and leave the rest as the weapon's own: `Animations`, `DamageAndStamina`, `WeaponModifiers` (stagger, knockback, reach, arc and hit type) and `AnimationModifiers` (wind-up and swing speed, a plunge holding until landing).
 
 ## Weight Classes
 
