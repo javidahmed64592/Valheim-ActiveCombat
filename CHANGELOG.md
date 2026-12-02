@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **For other mods:** `ActiveCombat.Api.ActiveCombatApi` lets a mod add weapon classes with their own movesets (in that mod's config file) that can be dual wielded like swords, axes, maces or knives, put any item in a class, let movesets use attack animations the mod plays itself, give its skills ActiveCombat's progression, and check whether a moveset attack is running. Animations other mods add show up in every moveset's Animation setting.
+- **Weight classes** now go by weapon class instead of attack animation. Vanilla weapons are unchanged, but two-handed weapons from other mods that only borrow a battleaxe or greatsword animation no longer get those penalties.
+- `activecombat_testkit` and `activecombat_reload` include weapon classes other mods add.
+- **Moveset part switches:** four new settings next to `[Movesets] Enabled` choose which parts of a moveset attack apply, so you can keep one and leave the rest as the weapon's own: `Animations`, `DamageAndStamina`, `WeaponModifiers` (stagger, knockback, reach, arc, hit type) and `AnimationModifiers` (wind-up and swing speed, a plunge holding until landing).
+- **Shorter config** (about 2,300 lines instead of 5,600): each moveset and stance attack keeps only its animation, damage and stamina, plus `Hands` for stances. The other per-attack values keep their tuned defaults and are removed from existing config files. Animation settings no longer list every animation; `activecombat_anim` does.
+- **Only plunges hold until landing:** a jump attack swings straight away, and holds its swing until you land only when it's a plunge. `HoldUntilLanding` is removed.
+- **Easier plunges:** an attack in the air is a plunge when you're at least `PlungeMinHeight` above the ground or water below you, instead of when you've already fallen that far, so jumping off a roof and attacking straight away plunges. The default rises from 2.5 to 3.5 metres to suit, and the height bonus goes by the height you attack from.
+- **Jump attacks reach their peak in about 0.4 seconds:** slow animations are sped up to get there, quick ones aren't sped up at all. This replaces each jump attack's own wind-up speed and works for any animation, other mods' too.
+- **Sword pair's combo** drops its third swing: right slash, left slash, then both weapons, four hits in all.
+- **Main-gauche's combo** uses the twin blades' left-hand slice for its off-hand hit, in place of the jab.
+- **Existing configs get new defaults:** a setting still at its old default moves to the new one when the game starts; one you changed stays as you set it.
+- **New moveset defaults** from playtesting, such as quick stabs and slashes for jump attacks in place of the slow leaps and overheads.
+
 ## 0.5.0
 
 - **Dual wielding:** hold Ctrl while equipping a one-handed sword, axe, mace or knife to put it in your left hand. It blocks and parries in place of a shield, stays in your left hand when you change your main weapon or log back in, and when sheathed crosses your main weapon on your back (knives go on your hip). Spears stay main-hand only. Settings: `[Dual Wield] Enabled` and `OffHandKey`.

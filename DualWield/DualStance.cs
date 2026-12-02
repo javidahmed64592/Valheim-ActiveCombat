@@ -49,14 +49,19 @@ internal static class DualStances
             return DualStance.None;
         }
 
-        WeaponClass right = WeaponClasses.Of(humanoid.m_rightItem);
-        WeaponClass left = WeaponClasses.Of(humanoid.m_leftItem);
-        return (right, left) switch
+        WeaponClass right = WeaponClasses.DualWieldAs(humanoid.m_rightItem);
+        WeaponClass left = WeaponClasses.DualWieldAs(humanoid.m_leftItem);
+        return right switch
         {
-            (WeaponClass.Knives, _) => DualStance.TwinBlades,
-            (_, WeaponClass.Knives) => DualStance.MainGauche,
-            (WeaponClass.Axes or WeaponClass.Maces, WeaponClass.Axes or WeaponClass.Maces) => DualStance.TwinChops,
+            _ when right == WeaponClass.Knives => DualStance.TwinBlades,
+            _ when left == WeaponClass.Knives => DualStance.MainGauche,
+            _ when IsChopper(right) && IsChopper(left) => DualStance.TwinChops,
             _ => DualStance.SwordPair,
         };
+    }
+
+    private static bool IsChopper(WeaponClass weapon)
+    {
+        return weapon == WeaponClass.Axes || weapon == WeaponClass.Maces;
     }
 }

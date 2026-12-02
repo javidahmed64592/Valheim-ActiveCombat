@@ -36,12 +36,14 @@ internal static class OffHand
 
     private const string MarkKey = "activecombat_offhand";
 
-    /// <summary>A sword, axe, mace or knife held in one hand.</summary>
+    /// <summary>
+    /// A sword, axe, mace or knife held in one hand, or a one-handed weapon of a class another mod added that fights
+    /// like one of them.
+    /// </summary>
     public static bool IsEligible(ItemDrop.ItemData item)
     {
-        return item != null
-            && item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon
-            && WeaponClasses.Of(item) is WeaponClass.Swords or WeaponClass.Axes or WeaponClass.Maces or WeaponClass.Knives;
+        return item != null && item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon
+            && WeaponClasses.DualWieldAs(item) != null;
     }
 
     public static bool IsMarked(ItemDrop.ItemData item)
@@ -73,7 +75,7 @@ internal static class OffHand
     /// </summary>
     public static ItemDrop.ItemData.AnimationState Pose(Humanoid humanoid)
     {
-        return WeaponClasses.Of(humanoid.m_rightItem) == WeaponClass.Knives || WeaponClasses.Of(humanoid.m_leftItem) == WeaponClass.Knives
+        return WeaponClasses.DualWieldAs(humanoid.m_rightItem) == WeaponClass.Knives || WeaponClasses.DualWieldAs(humanoid.m_leftItem) == WeaponClass.Knives
             ? ItemDrop.ItemData.AnimationState.Knives
             : ItemDrop.ItemData.AnimationState.DualAxes;
     }

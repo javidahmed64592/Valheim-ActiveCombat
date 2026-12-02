@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 
 using ActiveCombat.Core;
+using ActiveCombat.Movesets;
 
 using Jotunn.Managers;
 
@@ -13,6 +14,10 @@ namespace ActiveCombat.Movement;
 /// only 5% though they weigh as much as sledges, raises the Deep North battleaxes and sledges to 20%, and slows you
 /// as much with a buckler as with a round shield; here greatswords are 10%, every battleaxe and sledge 15%, and
 /// bucklers 2%.
+/// </para>
+/// <para>
+/// Two-handed weapons are matched by weapon class, so another mod's two-handed weapon gets a weight class only when
+/// it is one of those classes. A weapon class another mod adds can set its own penalty for every weapon in it.
 /// </para>
 /// <para>
 /// The items' shared data is changed in place, so the tooltips show the new values and items already in inventories
@@ -62,7 +67,8 @@ internal static class WeightClasses
         bool on = CombatConfig.WeightClasses.Value;
         foreach (UnityEngine.GameObject prefab in db.m_items)
         {
-            ItemDrop.ItemData.SharedData shared = prefab != null ? prefab.GetComponent<ItemDrop>()?.m_itemData?.m_shared : null;
+            ItemDrop.ItemData item = prefab != null ? prefab.GetComponent<ItemDrop>()?.m_itemData : null;
+            ItemDrop.ItemData.SharedData shared = item?.m_shared;
             if (shared == null)
             {
                 continue;
@@ -73,7 +79,7 @@ internal static class WeightClasses
                 vanilla = shared.m_movementModifier;
             }
 
-            float? target = on ? Target(prefab.name, shared, vanilla) : null;
+            float? target = on ? Target(prefab.name, item, vanilla) : null;
             if (target.HasValue && target.Value != vanilla)
             {
                 Vanilla[shared] = vanilla;
@@ -87,21 +93,22 @@ internal static class WeightClasses
     }
 
     /// <summary>The item's penalty in its weight class, or null to leave it as it is.</summary>
-    private static float? Target(string prefab, ItemDrop.ItemData.SharedData shared, float vanilla)
+    private static float? Target(string prefab, ItemDrop.ItemData item, float vanilla)
     {
+        ItemDrop.ItemData.SharedData shared = item.m_shared;
         if (shared.m_itemType == ItemDrop.ItemData.ItemType.Shield)
         {
             // Only bucklers that slow you like a round shield.
             return prefab.Contains("Buckler") && vanilla <= -0.05f ? Buckler : null;
         }
 
-        return shared.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon
-            ? shared.m_attack?.m_attackAnimation switch
-            {
-                "greatsword" => Greatsword,
-                "battleaxe_attack" or "swing_sledge" => Massive,
-                _ => null,
-            }
-            : null;
+        WeaponClass weapon = WeaponClasses.Of(item, prefab);
+        return shared.m_itemType switch
+        {
+            _ when weapon.MovementModifier.HasValue => weapon.MovementModifier,
+            ItemDrop.ItemData.ItemType.TwoHandedWeapon when weapon == WeaponClass.Greatswords => Greatsword,
+            ItemDrop.ItemData.ItemType.TwoHandedWeapon when weapon == WeaponClass.Battleaxes || weapon == WeaponClass.Sledges => Massive,
+            _ => null,
+        };
     }
 }

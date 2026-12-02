@@ -16,6 +16,10 @@ internal static class CombatConfig
     public static ConfigEntry<float> RollAttackDelay;
 
     public static ConfigEntry<bool> MovesetsEnabled;
+    public static ConfigEntry<bool> MovesetAnimations;
+    public static ConfigEntry<bool> MovesetDamageAndStamina;
+    public static ConfigEntry<bool> MovesetWeaponModifiers;
+    public static ConfigEntry<bool> MovesetAnimationModifiers;
     public static ConfigEntry<float> RollWindow;
     public static ConfigEntry<float> CounterWindow;
     public static ConfigEntry<float> PlungeMinHeight;
@@ -105,7 +109,19 @@ internal static class CombatConfig
                 new AcceptableValueRange<float>(0f, 0.5f), Synced()));
 
         MovesetsEnabled = config.Bind("Movesets", "Enabled", true,
-            new ConfigDescription("What you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each attack has its own section, such as [Moveset.Swords.Sprint]. Off, every attack is the weapon's own. (Synced with server)",
+            new ConfigDescription("Movesets: what you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each attack has its own section, such as [Moveset.Swords.Sprint]. Off, every attack is the weapon's own. The four settings below choose which parts of a moveset attack apply. (Synced with server)",
+                null, Synced()));
+        MovesetAnimations = config.Bind("Movesets", "Animations", true,
+            new ConfigDescription("Moveset attacks play their own animation. Off, they play the weapon's own attack. (Synced with server)",
+                null, Synced()));
+        MovesetDamageAndStamina = config.Bind("Movesets", "DamageAndStamina", true,
+            new ConfigDescription("Moveset attacks use their own damage and stamina cost, the plunge damage bonus and the armour stamina factor. Off, they deal damage and cost stamina as the weapon's own attack. (Synced with server)",
+                null, Synced()));
+        MovesetWeaponModifiers = config.Bind("Movesets", "WeaponModifiers", true,
+            new ConfigDescription("Moveset attacks use their own stagger, knockback, reach, arc and hit type, and plunges hit an area. Off, these are the weapon's own. (Synced with server)",
+                null, Synced()));
+        MovesetAnimationModifiers = config.Bind("Movesets", "AnimationModifiers", true,
+            new ConfigDescription("Moveset attacks use their own wind-up and swing speeds, jump attacks reach the top of their swing in about the same time whatever the animation, and plunges hold until you land. Off, the animation plays at its own speed and swings straight away. (Synced with server)",
                 null, Synced()));
         RollWindow = config.Bind("Movesets", "RollWindow", 0.4f,
             new ConfigDescription("Seconds after a roll that an attack still counts as a roll attack. (Synced with server)",
@@ -113,8 +129,8 @@ internal static class CombatConfig
         CounterWindow = config.Bind("Movesets", "CounterWindow", 1f,
             new ConfigDescription("Seconds after a perfect block that an attack is a counter. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 3f), Synced()));
-        PlungeMinHeight = config.Bind("Movesets", "PlungeMinHeight", 2.5f,
-            new ConfigDescription("Metres you must have fallen for an attack in the air to be a plunge: the jump attack made stronger (see PlungeDamage). (Synced with server)",
+        PlungeMinHeight = config.Bind("Movesets", "PlungeMinHeight", 3.5f,
+            new ConfigDescription("Metres above the ground (or water) you must be when you attack in the air for it to be a plunge: the jump attack made stronger and held until you land (see PlungeDamage). A plain jump on flat ground stays below it. (Synced with server)",
                 new AcceptableValueRange<float>(1f, 10f), Synced()));
         PlungeDamage = config.Bind("Movesets", "PlungeDamage", 1.3f,
             new ConfigDescription("A plunge's damage, times the jump attack's, before the height bonus. (Synced with server)",
@@ -123,10 +139,10 @@ internal static class CombatConfig
             new ConfigDescription("A plunge hits everything around where you land (see AreaRadius). Off, it hits like the jump attack. (Synced with server)",
                 null, Synced()));
         AreaRadius = config.Bind("Movesets", "AreaRadius", 2.5f,
-            new ConfigDescription("The radius in metres of an attack that hits an area (HitType Area, or a plunge), for weapons whose own attack isn't one. Sledges keep their own 4 metres. (Synced with server)",
+            new ConfigDescription("The radius in metres of an attack that hits an area (an area moveset attack, or a plunge), for weapons whose own attack isn't one. Sledges keep their own 4 metres. (Synced with server)",
                 new AcceptableValueRange<float>(1f, 5f), Synced()));
         PlungeHeightBonus = config.Bind("Movesets", "PlungeHeightBonus", 0.5f,
-            new ConfigDescription("Extra plunge damage for falling further, on top of PlungeDamage: none at PlungeMinHeight, this share more 10 metres above it, so 0.5 is +50%. (Synced with server)",
+            new ConfigDescription("Extra plunge damage for attacking higher up, on top of PlungeDamage: none at PlungeMinHeight, this share more 10 metres above it, so 0.5 is +50%. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 2f), Synced()));
         ArmourStaminaScale = config.Bind("Movesets", "ArmourStaminaScale", 3f,
             new ConfigDescription("How much your armour's movement penalty changes the stamina of sprint and roll attacks: the cost is multiplied by 1 minus this times the armour's total movement modifier (weapons and shields don't count). At 3, heavy chest and legs (-10%) cost 30% more and a full Fenris set (+9%) 27% less. 0 turns it off. (Synced with server)",

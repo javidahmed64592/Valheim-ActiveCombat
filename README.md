@@ -19,7 +19,7 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 | Twin blades | A knife in your main hand | Quick stabs with each blade | Leap with both blades |
 | Twin chops | Axes and maces | Alternating chops ending in double hits | Cleave with both |
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts | Cleave with both |
-| Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand stab | Leap with both blades |
+| Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand slice | Leap with both blades |
 
 | Twin blades | Twin chops | Sword pair | Main-gauche |
 | :---: | :---: | :---: | :---: |
@@ -38,14 +38,16 @@ What you're doing when you attack changes the attack. Every weapon class, from f
 | --------------- | ------- |
 | Sprinting | A lunge to close the gap. |
 | Out of a roll | A quick strike that carries the roll's momentum. |
-| In the air | A swing that holds at its peak and lands with you. From 2.5 metres or more it's a plunge: harder the further you fall, hitting everything where you land. |
+| In the air | A jumping swing that reaches its peak quickly, however slow the animation. From 3.5 metres or more above the ground it's a plunge: the swing holds at its peak as you fall and lands with you, harder the higher you start, hitting everything where you land. |
 | Just after a perfect block | A counter at 1.75 times the damage. |
 
 Attacks on the move are quick but no stronger than a plain swing, so standing your ground still hits hardest: combo finishers do double damage and counters reward a good block. Sprint and roll attacks cost more stamina in heavy armour and less in light.
 
+`[Movesets] Enabled` turns movesets off. Four switches next to it choose which parts apply, so you can keep one and leave the rest as the weapon's own: `Animations`, `DamageAndStamina`, `WeaponModifiers` (stagger, knockback, reach, arc and hit type) and `AnimationModifiers` (wind-up and swing speed, a plunge holding until landing).
+
 ## Weight Classes
 
-Weapons and shields slow you by their weight: knives none, one-handed weapons 5%, greatswords 10%, battleaxes and sledges 15%, bucklers 2%. A second weapon in your off-hand adds its own.
+Weapons and shields slow you by their weight: knives none, one-handed weapons 5%, greatswords 10%, battleaxes and sledges 15%, bucklers 2%. A second weapon in your off-hand adds its own. Two-handed weapons from other mods keep their own penalty unless they're one of these classes.
 
 ## Flow
 
@@ -80,7 +82,7 @@ Short falls hurt less, and jumping off a ledge no longer counts your jump's heig
 
 Settings are in `BepInEx/config/javidahmed64592.activecombat.cfg`, and every change above can be tuned or turned off.
 Settings marked "(Synced with server)" use the server's values when the server has the mod installed.
-Each moveset and stance attack has its own section, such as `[Moveset.Swords.Sprint]` or `[Stance.TwinBlades.Step1]`.
+Each moveset and stance attack has its own section, such as `[Moveset.Swords.Sprint]` or `[Stance.TwinBlades.Step1]`, with its animation, damage and stamina.
 
 Console commands for trying them out (devcommands): `activecombat_testkit` gives a weapon of each class plus a second set for dual wielding, `activecombat_anim <animation>` plays any attack animation, and `activecombat_reload` reloads the config.
 
@@ -88,6 +90,7 @@ Console commands for trying them out (devcommands): `activecombat_testkit` gives
 
 - Other mods that change the left hand, equip or reload times, food, stamina, eitr, adrenaline, magic costs, fall damage, damage taken or skill experience may conflict with this mod.
 - [SkillTracker](https://thunderstore.io/c/valheim/p/Aestelwen/SkillTracker/) shows the experience each hit, block and dodge gives.
+- Weapons from other mods get a moveset when they're like a game weapon (the same skill and attack), and otherwise attack as their mod made them. Mods can add their own weapon classes, animations and skills through `ActiveCombatApi`; its comments say how.
 - Ctrl is also crouch, so swapping weapons on the hotbar while crouching puts one-handed weapons in your off-hand. The key can be changed with `OffHandKey`.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which; the rest keeps working.
 - This mod has not been tested with a gamepad, only with keyboard and mouse.

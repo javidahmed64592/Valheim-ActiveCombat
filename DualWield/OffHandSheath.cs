@@ -36,7 +36,7 @@ internal static class OffHandSheath
     /// </summary>
     public static Transform Joint(VisEquipment vis, ItemDrop.ItemData item)
     {
-        return WeaponClasses.Of(item) == WeaponClass.Knives ? vis.m_backTool : LeftBack(vis);
+        return WeaponClasses.DualWieldAs(item) == WeaponClass.Knives ? vis.m_backTool : LeftBack(vis);
     }
 
     /// <summary>

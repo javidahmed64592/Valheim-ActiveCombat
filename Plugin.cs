@@ -28,9 +28,8 @@ public class ActiveCombatPlugin : BaseUnityPlugin
     private void Awake()
     {
         Log = Logger;
+        ConfigMigration.ReadSavedDefaults(Config);
         CombatConfig.Bind(Config);
-        Movesets.Movesets.BindConfig(Config);
-        Stances.BindConfig(Config);
         CommandManager.Instance.AddConsoleCommand(new TestKitCommand());
         CommandManager.Instance.AddConsoleCommand(new ReloadConfigCommand(Config));
         CommandManager.Instance.AddConsoleCommand(new PlayAnimationCommand());
@@ -45,6 +44,18 @@ public class ActiveCombatPlugin : BaseUnityPlugin
         }
 
         WeightClasses.Subscribe();
+    }
+
+    /// <summary>
+    /// Binds the movesets and stances once every plugin's Awake has run, so the weapon classes and animations other
+    /// mods add through <see cref="Api.ActiveCombatApi"/> are part of them.
+    /// </summary>
+    private void Start()
+    {
+        Movesets.Movesets.BindConfig(Config);
+        Stances.BindConfig(Config);
+        Movesets.Movesets.RemoveOldEntries(Config);
+        ConfigMigration.MoveOldDefaults(Config);
     }
 
     private void OnDestroy()

@@ -35,7 +35,7 @@ internal sealed class TestKitCommand : ConsoleCommand
 
     public override string Name => "activecombat_testkit";
 
-    public override string Help => "[quality 1-4] Gives one weapon of every ActiveCombat moveset class, a buckler, a round shield, and a second sword, axe, mace and knife for dual wielding.";
+    public override string Help => "[quality 1-4] Gives one weapon of every ActiveCombat moveset class (including those other mods add), a buckler, a round shield, and a second sword, axe, mace and knife for dual wielding.";
 
     public override bool IsCheat => true;
 
@@ -89,6 +89,11 @@ internal sealed class TestKitCommand : ConsoleCommand
         {
             yield return offHand;
         }
+
+        foreach (string prefab in Movesets.AddedTestKit)
+        {
+            yield return prefab;
+        }
     }
 }
 
@@ -97,11 +102,19 @@ internal sealed class ReloadConfigCommand(BepInEx.Configuration.ConfigFile confi
 {
     public override string Name => "activecombat_reload";
 
-    public override string Help => "Reloads ActiveCombat's config file. On a server, synced settings still use the server's values.";
+    public override string Help => "Reloads ActiveCombat's config file, and those of mods that add weapon classes to it. On a server, synced settings still use the server's values.";
 
     public override void Run(string[] args)
     {
         config.Reload();
+        foreach (BepInEx.Configuration.ConfigFile added in Movesets.AddedConfigs)
+        {
+            if (added != config)
+            {
+                added.Reload();
+            }
+        }
+
         Console.instance.Print("ActiveCombat config reloaded.");
     }
 }
