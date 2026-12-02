@@ -88,18 +88,9 @@ internal static class MovesetMotion
         return IsActive(character, out _);
     }
 
-    private static float Factor
-    {
-        get
-        {
-            if (_swinging)
-            {
-                return _entry.Speed;
-            }
+    private static float Factor => _swinging ? _entry.Speed : WindupFactor;
 
-            return _jump ? JumpWindupFactor() : _entry.Windup;
-        }
-    }
+    private static float WindupFactor => _jump ? JumpWindupFactor() : _entry.Windup;
 
     /// <summary>
     /// A jump attack's wind-up speed: how much faster than its own the animation must play to reach the top of its
