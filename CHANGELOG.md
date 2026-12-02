@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.1
 
 - **Roll attacks reach their peak in about 0.4 seconds**, like jump attacks: slow animations are sped up to get there, quick ones aren't. This replaces each roll attack's own wind-up speed.
 - **Fixed** spin animations (such as the atgeir's spin) only hitting in front when a moveset attack uses them with another weapon. A spin now hits all around, as it does on the weapon it comes from.
