@@ -10,8 +10,8 @@ namespace ActiveCombat.Movesets;
 /// <para>
 /// An attack has two parts, split where its weapon trail starts: the wind-up, then the swing and recovery. Each part
 /// plays at its own speed from the entry (<see cref="MovesetEntry.Windup"/> and <see cref="MovesetEntry.Speed"/>),
-/// scaling the animation's own speed changes so it keeps its rhythm. A jump attack's wind-up instead takes
-/// <see cref="JumpWindup"/> seconds when its animation is slower than that, so a slow overhead reaches the top of its
+/// scaling the animation's own speed changes so it keeps its rhythm. A jump or roll attack's wind-up instead takes
+/// <see cref="QuickWindup"/> seconds when its animation is slower than that, so a slow overhead reaches the top of its
 /// swing as quickly as a light slash, and a quick one isn't sped up at all. A plunge freezes at the top of its wind-up
 /// while you're in the air, holds that pose as you fall, and swings when you land, like a plunging attack in Dark
 /// Souls. If the swing reaches its hit while you're somehow still in the air, the hit waits for the landing too.
@@ -31,21 +31,21 @@ internal static class MovesetMotion
     private const float MaxHold = 6f;
 
     /// <summary>
-    /// Seconds to the top of a jump attack's swing. The jump attacks tuned by hand all came out at about this, from
-    /// 1.8 times on the knife's leap to none on a quick sword slash.
+    /// Seconds to the top of a jump or roll attack's swing, so it flows straight out of the jump or roll. The jump
+    /// attacks tuned by hand all came out at about this, from 1.8 times on the knife's leap to none on a quick sword slash.
     /// </summary>
-    private const float JumpWindup = 0.4f;
+    private const float QuickWindup = 0.4f;
 
-    /// <summary>The fastest a jump attack's wind-up plays, so a very slow animation doesn't snap to its peak.</summary>
-    private const float MaxJumpWindupFactor = 3f;
+    /// <summary>The fastest a jump or roll attack's wind-up plays, so a very slow animation doesn't snap to its peak.</summary>
+    private const float MaxQuickWindupFactor = 3f;
 
     private static Attack _attack;
     private static MovesetEntry _entry;
     private static bool _hold;
 
-    /// <summary>The wind-up speed of a jump attack, worked out from its animation once it plays; 0 until then.</summary>
-    private static bool _jump;
-    private static float _jumpWindup;
+    /// <summary>A jump or roll attack, and its wind-up speed worked out from its animation once it plays; 0 until then.</summary>
+    private static bool _quick;
+    private static float _quickWindup;
 
     /// <summary>The speed the animation itself asks for, before the entry's factor.</summary>
     private static float _clipSpeed = 1f;
@@ -60,11 +60,11 @@ internal static class MovesetMotion
     private static bool _releasing;
 
     /// <summary>The moveset attack the local player just started; a plunge holds until landing, other attacks never do.</summary>
-    public static void Started(Attack attack, MovesetEntry entry, bool plunge = false, bool jump = false)
+    public static void Started(Attack attack, MovesetEntry entry, bool plunge = false, bool quick = false)
     {
         _hold = plunge;
-        _jump = jump;
-        _jumpWindup = 0f;
+        _quick = quick;
+        _quickWindup = 0f;
         Unfreeze();
         _attack = attack;
         _entry = entry;
@@ -90,23 +90,23 @@ internal static class MovesetMotion
 
     private static float Factor => _swinging ? _entry.Speed : WindupFactor;
 
-    private static float WindupFactor => _jump ? JumpWindupFactor() : _entry.Windup;
+    private static float WindupFactor => _quick ? QuickWindupFactor() : _entry.Windup;
 
     /// <summary>
-    /// A jump attack's wind-up speed: how much faster than its own the animation must play to reach the top of its
-    /// swing in <see cref="JumpWindup"/> seconds, never slower than its own. Read from the playing animation's events,
+    /// A jump or roll attack's wind-up speed: how much faster than its own the animation must play to reach the top of its
+    /// swing in <see cref="QuickWindup"/> seconds, never slower than its own. Read from the playing animation's events,
     /// so it fits any animation, other mods' too; one without a weapon trail keeps the entry's wind-up.
     /// </summary>
-    private static float JumpWindupFactor()
+    private static float QuickWindupFactor()
     {
-        if (_jumpWindup > 0f)
+        if (_quickWindup > 0f)
         {
-            return _jumpWindup;
+            return _quickWindup;
         }
 
         float seconds = WindupSeconds(Player.m_localPlayer?.m_animator);
-        _jumpWindup = seconds > 0f ? Mathf.Clamp(seconds / JumpWindup, 1f, MaxJumpWindupFactor) : _entry.Windup;
-        return _jumpWindup;
+        _quickWindup = seconds > 0f ? Mathf.Clamp(seconds / QuickWindup, 1f, MaxQuickWindupFactor) : _entry.Windup;
+        return _quickWindup;
     }
 
     /// <summary>

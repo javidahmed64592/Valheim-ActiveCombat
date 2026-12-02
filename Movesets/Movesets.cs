@@ -52,21 +52,21 @@ internal static class Movesets
         [WeaponClass.Fists] =
         [
             new("unarmed_attack0") { Damage = 1f, Stamina = 1f, Stagger = 2f, Force = 2f },
-            new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.15f, Speed = 1.15f },
+            new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.15f },
             new("unarmed_attack0") { Damage = 1f, Stamina = 1f, Stagger = 2f, Speed = 1.3f },
             new("unarmed_attack1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f },
         ],
         [WeaponClass.Knives] =
         [
             new("knife_stab2") { Damage = 1f, Stamina = 1f, Range = 1.2f },
-            new("knife_stab2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.25f, Speed = 1.25f },
+            new("knife_stab2") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f },
             new("knife_stab0") { Damage = 1f, Stamina = 1f },
             new("knife_stab2") { Damage = 1.75f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
         ],
         [WeaponClass.DualKnives] =
         [
             new("dual_knives2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f },
-            new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.3f, Speed = 1.3f },
+            new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.3f },
             new("dual_knives1") { Damage = 1f, Stamina = 1.2f },
             new("dual_knives2") { Damage = 1.75f, Stamina = 1f },
         ],
@@ -80,21 +80,21 @@ internal static class Movesets
         [WeaponClass.Greatswords] =
         [
             new("greatsword0") { Damage = 1f, Stamina = 1.2f, Range = 1.1f, Windup = 1.3f, Speed = 1.3f },
-            new("greatsword_secondary") { Damage = 0.9f, Stamina = 1.2f, Windup = 2f, Speed = 1.5f },
+            new("greatsword_secondary") { Damage = 0.9f, Stamina = 1.2f, Speed = 1.5f },
             new("greatsword2") { Damage = 1f, Stamina = 1.3f, Speed = 1.25f },
             new("greatsword2") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.Axes] =
         [
             new("swing_axe1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.25f, Speed = 1.25f },
-            new("swing_axe2") { Damage = 0.9f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
+            new("swing_axe2") { Damage = 0.9f, Stamina = 1f, Speed = 1.25f },
             new("swing_axe1") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
             new("swing_axe1") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.DualAxes] =
         [
             new("dualaxes2") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f },
-            new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
+            new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Speed = 1.25f },
             new("swing_axe2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
             new("dualaxes3") { Damage = 1f, Stamina = 1f },
         ],
@@ -129,7 +129,7 @@ internal static class Movesets
         [WeaponClass.Atgeirs] =
         [
             new("battleaxe_attack1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.15f, Speed = 1.15f },
-            new("battleaxe_attack0") { Damage = 0.9f, Stamina = 1f, Windup = 1.5f },
+            new("battleaxe_attack0") { Damage = 0.9f, Stamina = 1f },
             new("atgeir_attack2") { Damage = 1f, Stamina = 1.2f },
             new("battleaxe_attack1") { Damage = 1.5f, Stamina = 1f, Windup = 1.5f, Speed = 1.2f },
         ],
@@ -149,8 +149,8 @@ internal static class Movesets
     /// <summary>The pending attack is a plunge, which always holds until landing.</summary>
     private static bool _pendingPlunge;
 
-    /// <summary>The pending attack is in the air, so its wind-up takes the jump attacks' common length.</summary>
-    private static bool _pendingJump;
+    /// <summary>The pending attack is a jump or roll attack, so its wind-up takes their common length.</summary>
+    private static bool _pendingQuick;
 
     /// <summary>The attack the last Clone made from a pending attack.</summary>
     private static Attack _lastClone;
@@ -286,7 +286,7 @@ internal static class Movesets
         _pendingBase = null;
         _pendingArea = false;
         _pendingPlunge = false;
-        _pendingJump = false;
+        _pendingQuick = false;
         if (humanoid is not Player player || player != Player.m_localPlayer)
         {
             return;
@@ -384,7 +384,7 @@ internal static class Movesets
         _pendingDamage = plunge && MovesetParts.DamageAndStamina ? PlungeBonus(height) : 1f;
         _pendingArea = plunge && CombatConfig.PlungeHitsArea.Value && MovesetParts.WeaponModifiers;
         _pendingPlunge = plunge && MovesetParts.AnimationModifiers;
-        _pendingJump = context is AttackContext.Jump or AttackContext.Plunge && MovesetParts.AnimationModifiers;
+        _pendingQuick = context is AttackContext.Jump or AttackContext.Plunge or AttackContext.Roll && MovesetParts.AnimationModifiers;
         _pendingStamina = context is AttackContext.Sprint or AttackContext.Roll && MovesetParts.DamageAndStamina
             ? ArmourStamina(player)
             : 1f;
@@ -438,7 +438,7 @@ internal static class Movesets
                 MovesetEntry.MakeArea(clone);
             }
 
-            MovesetMotion.Started(clone, _pending, _pendingPlunge, _pendingJump);
+            MovesetMotion.Started(clone, _pending, _pendingPlunge, _pendingQuick);
             _lastClone = clone;
         }
 

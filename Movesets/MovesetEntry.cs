@@ -29,7 +29,10 @@ public sealed class MovesetEntry(string animation)
     public float Force { get; set; } = 1f;
     public float Range { get; set; } = 1f;
 
-    /// <summary>The swing's arc in degrees (360 hits all around); 0 keeps the weapon's own.</summary>
+    /// <summary>
+    /// The swing's arc in degrees (360 hits all around); 0 keeps the weapon's own, or hits all around for an animation
+    /// that is a spin on the weapon it comes from.
+    /// </summary>
     public float Angle { get; set; }
 
     /// <summary>Horizontal, Vertical or Area (hits everything around the impact, like a sledge).</summary>
@@ -59,6 +62,15 @@ public sealed class MovesetEntry(string animation)
         if (Angle > 0f)
         {
             attack.m_attackAngle = Angle;
+        }
+        else if (Animation != null && MovesetAnimations.IsSpin(Animation))
+        {
+            // A spin hits all around, as it does on the weapon it comes from, not in the arc of this weapon's swing.
+            attack.m_attackAngle = 360f;
+            if (attack.m_attackType == Attack.AttackType.Vertical)
+            {
+                attack.m_attackType = Attack.AttackType.Horizontal;
+            }
         }
 
         if (Type == MovesetAttackType.Area)

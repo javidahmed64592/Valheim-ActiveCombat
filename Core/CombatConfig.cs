@@ -121,7 +121,7 @@ internal static class CombatConfig
             new ConfigDescription("Moveset attacks use their own stagger, knockback, reach, arc and hit type, and plunges hit an area. Off, these are the weapon's own. (Synced with server)",
                 null, Synced()));
         MovesetAnimationModifiers = config.Bind("Movesets", "AnimationModifiers", true,
-            new ConfigDescription("Moveset attacks use their own wind-up and swing speeds, jump attacks reach the top of their swing in about the same time whatever the animation, and plunges hold until you land. Off, the animation plays at its own speed and swings straight away. (Synced with server)",
+            new ConfigDescription("Moveset attacks use their own wind-up and swing speeds, jump and roll attacks reach the top of their swing in about the same time whatever the animation, and plunges hold until you land. Off, the animation plays at its own speed and swings straight away. (Synced with server)",
                 null, Synced()));
         RollWindow = config.Bind("Movesets", "RollWindow", 0.4f,
             new ConfigDescription("Seconds after a roll that an attack still counts as a roll attack. (Synced with server)",

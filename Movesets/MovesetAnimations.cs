@@ -56,4 +56,53 @@ internal static class MovesetAnimations
     {
         return Added.Contains(animation);
     }
+
+    /// <summary>The animations some item swings all the way round, and the item database they were read from.</summary>
+    private static HashSet<string> _spins;
+    private static ObjectDB _spinsFrom;
+
+    /// <summary>
+    /// An animation that some item (the game's or another mod's) uses as an attack hitting all around, such as the
+    /// atgeir's spin. A moveset attack with it hits all around too, whatever arc the weapon's own attack has.
+    /// </summary>
+    public static bool IsSpin(string animation)
+    {
+        ObjectDB db = ObjectDB.instance;
+        if (animation == null || db == null)
+        {
+            return false;
+        }
+
+        if (_spins == null || _spinsFrom != db)
+        {
+            _spins = [];
+            _spinsFrom = db;
+            foreach (UnityEngine.GameObject prefab in db.m_items)
+            {
+                ItemDrop.ItemData.SharedData shared = prefab != null ? prefab.GetComponent<ItemDrop>()?.m_itemData.m_shared : null;
+                if (shared != null)
+                {
+                    AddSpin(shared.m_attack);
+                    AddSpin(shared.m_secondaryAttack);
+                }
+            }
+        }
+
+        return _spins.Contains(animation);
+    }
+
+    private static void AddSpin(Attack attack)
+    {
+        if (attack == null || string.IsNullOrEmpty(attack.m_attackAnimation) || attack.m_attackAngle < 360f
+            || attack.m_attackType is not (Attack.AttackType.Horizontal or Attack.AttackType.Area))
+        {
+            return;
+        }
+
+        _ = _spins.Add(attack.m_attackAnimation);
+        for (int i = 0; i < attack.m_attackChainLevels; i++)
+        {
+            _ = _spins.Add(attack.m_attackAnimation + i);
+        }
+    }
 }
