@@ -80,28 +80,28 @@ internal static class Stances
         [DualStance.TwinBlades] =
         [
             (new("dual_knives2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Both),
-            (new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.3f, Speed = 1.3f }, StanceHands.Both),
+            (new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.3f }, StanceHands.Both),
             (new("dual_knives0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Right),
             (new("dual_knives2") { Damage = 1.75f, Stamina = 1f }, StanceHands.Both),
         ],
         [DualStance.TwinChops] =
         [
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f }, StanceHands.Left),
-            (new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f }, StanceHands.LeftThenRight),
+            (new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Speed = 1.25f }, StanceHands.LeftThenRight),
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Left),
             (new("dualaxes3") { Damage = 0.9f, Stamina = 1f }, StanceHands.RightThenLeft),
         ],
         [DualStance.SwordPair] =
         [
             (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
-            (new("dualaxes0") { Damage = 0.9f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Left),
+            (new("dualaxes0") { Damage = 0.9f, Stamina = 1f, Speed = 1.25f }, StanceHands.Left),
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Left),
             (new("dualaxes3") { Damage = 0.9f, Stamina = 1f }, StanceHands.RightThenLeft),
         ],
         [DualStance.MainGauche] =
         [
             (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
-            (new("dualaxes0") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.15f, Speed = 1.15f }, StanceHands.Left),
+            (new("dualaxes0") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.15f }, StanceHands.Left),
             (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
             (new("dual_knives1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
         ],
