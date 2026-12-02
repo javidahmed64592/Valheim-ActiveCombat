@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed** spin animations (such as the atgeir's spin) only hitting in front when a moveset attack uses them with another weapon. A spin now hits all around, as it does on the weapon it comes from.
+
 ## 0.6.0
 
 - **Easier plunges:** an attack in the air is a plunge when you're at least 3.5 metres above the ground or water below you (`PlungeMinHeight`), so jumping off a roof and attacking straight away plunges. The height bonus goes by the height you attack from.
