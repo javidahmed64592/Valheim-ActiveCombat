@@ -5,7 +5,7 @@ namespace ActiveCombat.Movesets;
 /// <summary>
 /// The four parts of a moveset attack, each switched on or off under [Movesets], so one part can be kept with the
 /// rest left as the weapon's own: the animation, damage and stamina, the weapon modifiers (stagger, knockback, reach,
-/// arc, hit type) and the animation modifiers (wind-up and swing speed, holding until landing).
+/// arc, hit type) and the animation modifiers (wind-up and swing speed, a plunge holding until landing).
 /// </summary>
 internal static class MovesetParts
 {
@@ -45,7 +45,6 @@ internal static class MovesetParts
             Type = weapon ? entry.Type : MovesetAttackType.Weapon,
             Windup = motion ? entry.Windup : 1f,
             Speed = motion ? entry.Speed : 1f,
-            Hold = motion && entry.Hold,
         };
     }
 }

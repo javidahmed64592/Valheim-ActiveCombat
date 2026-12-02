@@ -12,8 +12,8 @@ namespace ActiveCombat.Movesets;
 /// too, with a warning in the log.
 /// </para>
 /// <para>
-/// Jump attacks also have HoldUntilLanding. The rest of the attack (stagger, knockback, reach, arc, hit type and
-/// speeds) keeps the values it was made with, tuned in game, so the file stays short. The [Movesets] switches turn each part on or off.
+/// The rest of the attack (stagger, knockback, reach, arc, hit type and speeds) keeps the values it was made with,
+/// tuned in game, so the file stays short. The [Movesets] switches turn each part on or off.
 /// </para>
 /// </summary>
 internal sealed class MovesetSettings
@@ -23,14 +23,12 @@ internal sealed class MovesetSettings
     private readonly ConfigEntry<float> _damage;
     private readonly ConfigEntry<float> _stamina;
     private readonly ConfigEntry<StanceHands> _hands;
-    private readonly ConfigEntry<bool> _hold;
 
     /// <summary>
     /// Binds the attack's fields. With <paramref name="hands"/>, for a dual-wield stance, it also has a Hands field
-    /// saying which weapon each hit uses. A jump attack (<paramref name="jump"/>) also has HoldUntilLanding.
+    /// saying which weapon each hit uses.
     /// </summary>
-    public MovesetSettings(ConfigFile config, string section, string attack, MovesetEntry defaults, bool jump,
-        StanceHands? hands = null)
+    public MovesetSettings(ConfigFile config, string section, string attack, MovesetEntry defaults, StanceHands? hands = null)
     {
         _defaults = defaults;
         int order = 100;
@@ -54,12 +52,6 @@ internal sealed class MovesetSettings
             Describe("Damage, times the weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
         _stamina = config.Bind(section, "Stamina", defaults?.Stamina ?? 1f,
             Describe("Stamina cost, times the weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
-        if (jump)
-        {
-            _hold = config.Bind(section, "HoldUntilLanding", defaults?.Hold ?? false,
-                Describe("The attack holds the top of its wind-up as you fall and swings when you land. A plunge from a "
-                    + "height always holds."));
-        }
     }
 
     /// <summary>Which weapon each hit uses, for a stance attack.</summary>
@@ -82,7 +74,6 @@ internal sealed class MovesetSettings
                 Type = _defaults?.Type ?? MovesetAttackType.Weapon,
                 Windup = _defaults?.Windup ?? 1f,
                 Speed = _defaults?.Speed ?? 1f,
-                Hold = _hold?.Value ?? _defaults?.Hold ?? false,
             };
     }
 }

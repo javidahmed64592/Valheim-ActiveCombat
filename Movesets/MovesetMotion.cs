@@ -5,12 +5,12 @@ namespace ActiveCombat.Movesets;
 /// <summary>
 /// <para>
 /// How a moveset attack's animation plays, past which animation it is: how fast its wind-up and swing run, and
-/// holding it in the air until you land.
+/// holding a plunge in the air until you land.
 /// </para>
 /// <para>
 /// An attack has two parts, split where its weapon trail starts: the wind-up, then the swing and recovery. Each part
 /// plays at its own speed from the entry (<see cref="MovesetEntry.Windup"/> and <see cref="MovesetEntry.Speed"/>),
-/// scaling the animation's own speed changes so it keeps its rhythm. A held attack freezes at the top of its wind-up
+/// scaling the animation's own speed changes so it keeps its rhythm. A plunge freezes at the top of its wind-up
 /// while you're in the air, holds that pose as you fall, and swings when you land, like a plunging attack in Dark
 /// Souls. If the swing reaches its hit while you're somehow still in the air, the hit waits for the landing too.
 /// </para>
@@ -44,10 +44,10 @@ internal static class MovesetMotion
     private static float _renewTime;
     private static bool _releasing;
 
-    /// <summary>The moveset attack the local player just started; a plunge always holds until landing.</summary>
+    /// <summary>The moveset attack the local player just started; a plunge holds until landing, other attacks never do.</summary>
     public static void Started(Attack attack, MovesetEntry entry, bool plunge = false)
     {
-        _hold = entry.Hold || plunge;
+        _hold = plunge;
         Unfreeze();
         _attack = attack;
         _entry = entry;

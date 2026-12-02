@@ -41,9 +41,6 @@ public sealed class MovesetEntry(string animation)
     /// <summary>How fast the swing and recovery play.</summary>
     public float Speed { get; set; } = 1f;
 
-    /// <summary>In the air, the attack holds the top of its wind-up as you fall and swings when you land.</summary>
-    public bool Hold { get; set; }
-
     /// <summary>Turns the clone of the weapon's primary attack into this one.</summary>
     internal void ApplyTo(Attack attack, float damage, float stamina)
     {

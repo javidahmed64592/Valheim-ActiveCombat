@@ -53,84 +53,84 @@ internal static class Movesets
         [
             new("dual_knives_secondary") { Damage = 1f, Stamina = 1f, Stagger = 2f, Force = 2f },
             new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.15f, Speed = 1.15f },
-            new("unarmed_kick") { Damage = 1f, Stamina = 1f, Stagger = 2f, Windup = 1.3f, Speed = 1.3f, Hold = true },
+            new("unarmed_kick") { Damage = 1f, Stamina = 1f, Stagger = 2f, Windup = 1.3f, Speed = 1.3f },
             new("unarmed_attack1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f },
         ],
         [WeaponClass.Knives] =
         [
             new("knife_stab2") { Damage = 1f, Stamina = 1f, Range = 1.2f },
             new("knife_stab2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.25f, Speed = 1.25f },
-            new("knife_secondary") { Damage = 1f, Stamina = 1f, Windup = 1.8f, Hold = true },
+            new("knife_secondary") { Damage = 1f, Stamina = 1f, Windup = 1.8f },
             new("knife_stab2") { Damage = 1.75f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
         ],
         [WeaponClass.DualKnives] =
         [
             new("dual_knives2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f },
             new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.3f, Speed = 1.3f },
-            new("dual_knives_secondary") { Damage = 1f, Stamina = 1.2f, Hold = true },
+            new("dual_knives_secondary") { Damage = 1f, Stamina = 1.2f },
             new("dual_knives2") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Swords] =
         [
             new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f },
             new("swing_longsword2") { Damage = 0.9f, Stamina = 1f },
-            new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Hold = true },
+            new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
             new("swing_longsword1") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Greatswords] =
         [
             new("greatsword0") { Damage = 1f, Stamina = 1.2f, Range = 1.1f, Windup = 1.3f, Speed = 1.3f },
             new("greatsword_secondary") { Damage = 0.9f, Stamina = 1.2f, Windup = 2f, Speed = 1.5f },
-            new("greatsword2") { Damage = 1f, Stamina = 1.3f, Windup = 1.25f, Speed = 1.25f, Hold = true },
+            new("greatsword2") { Damage = 1f, Stamina = 1.3f, Windup = 1.25f, Speed = 1.25f },
             new("greatsword2") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.Axes] =
         [
             new("swing_axe1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.25f, Speed = 1.25f },
             new("swing_axe2") { Damage = 0.9f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
-            new("axe_secondary") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Windup = 2f, Hold = true },
+            new("axe_secondary") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Windup = 2f },
             new("swing_axe2") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.DualAxes] =
         [
             new("dualaxes_secondary") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f },
             new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
-            new("swing_axe2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Hold = true },
+            new("swing_axe2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
             new("dualaxes3") { Damage = 1f, Stamina = 1f },
         ],
         [WeaponClass.Battleaxes] =
         [
             new("battleaxe_secondary") { Damage = 0.6f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f, Windup = 1.2f, Speed = 1.2f },
             new("battleaxe_attack2") { Damage = 0.9f, Stamina = 1.1f },
-            new("battleaxe_attack2") { Damage = 1f, Stamina = 1.3f, Hold = true },
+            new("battleaxe_attack2") { Damage = 1f, Stamina = 1.3f },
             new("battleaxe_attack1") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Maces] =
         [
             new("swing_longsword2") { Damage = 1f, Stamina = 1.1f },
             new("swing_longsword2") { Damage = 0.9f, Stamina = 1f },
-            new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Hold = true },
+            new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
             new("swing_longsword1") { Damage = 1.75f, Stamina = 1f, Stagger = 2f },
         ],
         [WeaponClass.Sledges] =
         [
             new("battleaxe_secondary") { Damage = 0.5f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f },
             new("battleaxe_secondary") { Damage = 0.5f, Stamina = 1.2f, Stagger = 3f, Force = 2f, Angle = 30f },
-            new("swing_sledge") { Damage = 0.8f, Stamina = 1.2f, Type = MovesetAttackType.Area, Windup = 2.2f, Hold = true },
+            new("swing_sledge") { Damage = 0.8f, Stamina = 1.2f, Type = MovesetAttackType.Area, Windup = 2.2f },
             new("swing_sledge") { Damage = 1.75f, Stamina = 1f, Type = MovesetAttackType.Area, Windup = 1.4f },
         ],
         [WeaponClass.Spears] =
         [
             new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f },
             new("spear_poke") { Damage = 0.9f, Stamina = 0.9f },
-            new("spear_poke") { Damage = 1f, Stamina = 1f, Hold = true },
+            new("spear_poke") { Damage = 1f, Stamina = 1f },
             new("spear_poke") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Atgeirs] =
         [
             new("atgeir_attack1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.15f, Speed = 1.15f },
             new("atgeir_attack1") { Damage = 0.9f, Stamina = 1f, Windup = 1.5f },
-            new("atgeir_attack2") { Damage = 1f, Stamina = 1.2f, Hold = true },
+            new("atgeir_attack2") { Damage = 1f, Stamina = 1.2f },
             new("atgeir_secondary") { Damage = 1.5f, Stamina = 1f, Windup = 1.5f, Speed = 1.2f },
         ],
     };
@@ -182,7 +182,7 @@ internal static class Movesets
         {
             AttackContext context = Contexts[i];
             Entries[(weapon, context)] = new MovesetSettings(config, $"Moveset.{weapon}.{context}",
-                $"{weapon} attack when {Describe(context)}", defaults[i], context == AttackContext.Jump);
+                $"{weapon} attack when {Describe(context)}", defaults[i]);
         }
     }
 
@@ -221,8 +221,8 @@ internal static class Movesets
     public static IEnumerable<string> AddedTestKit => Added.Select(added => added.TestKitPrefab).Where(prefab => !string.IsNullOrEmpty(prefab));
 
     /// <summary>
-    /// Per-attack fields that were settings before 0.6.0 and now keep the attack's own values. HoldUntilLanding stays
-    /// in jump attacks, which are bound before this runs, so only the other attacks' copies are orphans.
+    /// Per-attack fields that were settings before 0.6.0 and now keep the attack's own values. HoldUntilLanding is gone:
+    /// a plunge always holds until landing and other attacks never do.
     /// </summary>
     private static readonly HashSet<string> RemovedFields =
         ["Stagger", "Knockback", "Reach", "Arc", "HitType", "WindupSpeed", "SwingSpeed", "HoldUntilLanding"];
