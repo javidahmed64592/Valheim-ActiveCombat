@@ -19,7 +19,7 @@ internal enum AttackContext
     /// <summary>Attacking in the air.</summary>
     Jump = 3,
 
-    /// <summary>Attacking while falling from a height.</summary>
+    /// <summary>Attacking in the air high above the ground.</summary>
     Plunge = 4,
 
     /// <summary>Attacking just after a perfect block (parry).</summary>
@@ -44,21 +44,26 @@ internal static class AttackContexts
         _lastParry = Time.time;
     }
 
-    /// <summary>The context of an attack the player starts now, and for a plunge how far they've fallen.</summary>
+    /// <summary>A plunge never measures more than this, so a bottomless drop still gets the full height bonus.</summary>
+    private const float MaxHeight = 100f;
+
     /// <summary>The config attack for a context: a plunge is the jump attack, made stronger.</summary>
     public static AttackContext Setting(AttackContext context)
     {
         return context == AttackContext.Plunge ? AttackContext.Jump : context;
     }
 
-    public static AttackContext Detect(Player player, out float fallen)
+    /// <summary>
+    /// The context of an attack the player starts now, and in the air how high above the ground they are. An attack
+    /// at least PlungeMinHeight above the ground (or water) is a plunge, rising or falling.
+    /// </summary>
+    public static AttackContext Detect(Player player, out float height)
     {
-        fallen = 0f;
+        height = 0f;
         if (!player.IsOnGround() && !player.InWater())
         {
-            fallen = Mathf.Max(0f, player.m_maxAirAltitude - player.transform.position.y);
-            bool falling = player.m_body != null && player.m_body.linearVelocity.y < -1f;
-            return falling && fallen >= CombatConfig.PlungeMinHeight.Value ? AttackContext.Plunge : AttackContext.Jump;
+            height = HeightAboveGround(player);
+            return height >= CombatConfig.PlungeMinHeight.Value ? AttackContext.Plunge : AttackContext.Jump;
         }
 
         // After the air check, so jumping straight after a parry gives the jump attack.
@@ -75,5 +80,16 @@ internal static class AttackContexts
         Vector3 velocity = player.m_body != null ? player.m_body.linearVelocity : Vector3.zero;
         velocity.y = 0f;
         return player.IsRunning() && velocity.magnitude > 3f ? AttackContext.Sprint : AttackContext.None;
+    }
+
+    /// <summary>How far the ground (terrain, a building, a ship) or the water below the player is.</summary>
+    private static float HeightAboveGround(Player player)
+    {
+        Vector3 position = player.transform.position;
+        float ground = Physics.Raycast(position + (Vector3.up * 0.1f), Vector3.down, out RaycastHit hit, MaxHeight, Character.s_groundRayMask)
+            ? hit.point.y
+            : position.y - MaxHeight;
+        float surface = Mathf.Max(ground, Floating.GetLiquidLevel(position));
+        return Mathf.Clamp(position.y - surface, 0f, MaxHeight);
     }
 }

@@ -10,7 +10,9 @@ namespace ActiveCombat.Movesets;
 /// <para>
 /// An attack has two parts, split where its weapon trail starts: the wind-up, then the swing and recovery. Each part
 /// plays at its own speed from the entry (<see cref="MovesetEntry.Windup"/> and <see cref="MovesetEntry.Speed"/>),
-/// scaling the animation's own speed changes so it keeps its rhythm. A plunge freezes at the top of its wind-up
+/// scaling the animation's own speed changes so it keeps its rhythm. A jump attack's wind-up instead takes
+/// <see cref="JumpWindup"/> seconds when its animation is slower than that, so a slow overhead reaches the top of its
+/// swing as quickly as a light slash, and a quick one isn't sped up at all. A plunge freezes at the top of its wind-up
 /// while you're in the air, holds that pose as you fall, and swings when you land, like a plunging attack in Dark
 /// Souls. If the swing reaches its hit while you're somehow still in the air, the hit waits for the landing too.
 /// </para>
@@ -28,9 +30,22 @@ internal static class MovesetMotion
     /// <summary>A hold never lasts longer than this, in case the landing is never seen.</summary>
     private const float MaxHold = 6f;
 
+    /// <summary>
+    /// Seconds to the top of a jump attack's swing. The jump attacks tuned by hand all came out at about this, from
+    /// 1.8 times on the knife's leap to none on a quick sword slash.
+    /// </summary>
+    private const float JumpWindup = 0.4f;
+
+    /// <summary>The fastest a jump attack's wind-up plays, so a very slow animation doesn't snap to its peak.</summary>
+    private const float MaxJumpWindupFactor = 3f;
+
     private static Attack _attack;
     private static MovesetEntry _entry;
     private static bool _hold;
+
+    /// <summary>The wind-up speed of a jump attack, worked out from its animation once it plays; 0 until then.</summary>
+    private static bool _jump;
+    private static float _jumpWindup;
 
     /// <summary>The speed the animation itself asks for, before the entry's factor.</summary>
     private static float _clipSpeed = 1f;
@@ -45,9 +60,11 @@ internal static class MovesetMotion
     private static bool _releasing;
 
     /// <summary>The moveset attack the local player just started; a plunge holds until landing, other attacks never do.</summary>
-    public static void Started(Attack attack, MovesetEntry entry, bool plunge = false)
+    public static void Started(Attack attack, MovesetEntry entry, bool plunge = false, bool jump = false)
     {
         _hold = plunge;
+        _jump = jump;
+        _jumpWindup = 0f;
         Unfreeze();
         _attack = attack;
         _entry = entry;
@@ -71,7 +88,100 @@ internal static class MovesetMotion
         return IsActive(character, out _);
     }
 
-    private static float Factor => _swinging ? _entry.Speed : _entry.Windup;
+    private static float Factor
+    {
+        get
+        {
+            if (_swinging)
+            {
+                return _entry.Speed;
+            }
+
+            return _jump ? JumpWindupFactor() : _entry.Windup;
+        }
+    }
+
+    /// <summary>
+    /// A jump attack's wind-up speed: how much faster than its own the animation must play to reach the top of its
+    /// swing in <see cref="JumpWindup"/> seconds, never slower than its own. Read from the playing animation's events,
+    /// so it fits any animation, other mods' too; one without a weapon trail keeps the entry's wind-up.
+    /// </summary>
+    private static float JumpWindupFactor()
+    {
+        if (_jumpWindup > 0f)
+        {
+            return _jumpWindup;
+        }
+
+        float seconds = WindupSeconds(Player.m_localPlayer?.m_animator);
+        _jumpWindup = seconds > 0f ? Mathf.Clamp(seconds / JumpWindup, 1f, MaxJumpWindupFactor) : _entry.Windup;
+        return _jumpWindup;
+    }
+
+    /// <summary>
+    /// Seconds from the start of the attack animation to its weapon trail at its own speed, following its Speed events
+    /// and its state's speed; 0 when the animation isn't playing yet or has no trail.
+    /// </summary>
+    private static float WindupSeconds(Animator animator)
+    {
+        if (animator == null)
+        {
+            return 0f;
+        }
+
+        bool next = animator.IsInTransition(0);
+        AnimatorStateInfo state = next ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
+        AnimatorClipInfo[] clips = next ? animator.GetNextAnimatorClipInfo(0) : animator.GetCurrentAnimatorClipInfo(0);
+        AnimationClip clip = null;
+        float weight = 0f;
+        foreach (AnimatorClipInfo info in clips)
+        {
+            if (info.clip != null && info.weight > weight)
+            {
+                clip = info.clip;
+                weight = info.weight;
+            }
+        }
+
+        if (clip == null)
+        {
+            return 0f;
+        }
+
+        AnimationEvent[] events = clip.events;
+        float trail = -1f;
+        foreach (AnimationEvent animationEvent in events)
+        {
+            if (animationEvent.functionName == "TrailOn")
+            {
+                trail = animationEvent.time;
+                break;
+            }
+        }
+
+        if (trail < 0f)
+        {
+            return 0f;
+        }
+
+        float seconds = 0f;
+        float time = 0f;
+        float speed = 1f;
+        foreach (AnimationEvent animationEvent in events)
+        {
+            if (animationEvent.functionName != "Speed" || animationEvent.time >= trail)
+            {
+                continue;
+            }
+
+            seconds += (animationEvent.time - time) / speed;
+            time = animationEvent.time;
+            speed = Mathf.Max(animationEvent.floatParameter, 0.05f);
+        }
+
+        seconds += (trail - time) / speed;
+        return state.speed > 0f ? seconds / state.speed : seconds;
+    }
 
     /// <summary>The animation's own speed changes during a moveset attack, scaled for the part it's in.</summary>
     public static float ScaleSpeed(Character character, float speed)

@@ -51,23 +51,23 @@ internal static class Movesets
         // Sprint, Roll, Jump (a plunge when falling far enough), Counter
         [WeaponClass.Fists] =
         [
-            new("dual_knives_secondary") { Damage = 1f, Stamina = 1f, Stagger = 2f, Force = 2f },
+            new("unarmed_attack0") { Damage = 1f, Stamina = 1f, Stagger = 2f, Force = 2f },
             new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.15f, Speed = 1.15f },
-            new("unarmed_kick") { Damage = 1f, Stamina = 1f, Stagger = 2f, Windup = 1.3f, Speed = 1.3f },
+            new("unarmed_attack0") { Damage = 1f, Stamina = 1f, Stagger = 2f, Speed = 1.3f },
             new("unarmed_attack1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f },
         ],
         [WeaponClass.Knives] =
         [
             new("knife_stab2") { Damage = 1f, Stamina = 1f, Range = 1.2f },
             new("knife_stab2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.25f, Speed = 1.25f },
-            new("knife_secondary") { Damage = 1f, Stamina = 1f, Windup = 1.8f },
+            new("knife_stab0") { Damage = 1f, Stamina = 1f },
             new("knife_stab2") { Damage = 1.75f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
         ],
         [WeaponClass.DualKnives] =
         [
             new("dual_knives2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f },
             new("dual_knives2") { Damage = 0.9f, Stamina = 0.8f, Windup = 1.3f, Speed = 1.3f },
-            new("dual_knives_secondary") { Damage = 1f, Stamina = 1.2f },
+            new("dual_knives1") { Damage = 1f, Stamina = 1.2f },
             new("dual_knives2") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Swords] =
@@ -81,42 +81,42 @@ internal static class Movesets
         [
             new("greatsword0") { Damage = 1f, Stamina = 1.2f, Range = 1.1f, Windup = 1.3f, Speed = 1.3f },
             new("greatsword_secondary") { Damage = 0.9f, Stamina = 1.2f, Windup = 2f, Speed = 1.5f },
-            new("greatsword2") { Damage = 1f, Stamina = 1.3f, Windup = 1.25f, Speed = 1.25f },
+            new("greatsword2") { Damage = 1f, Stamina = 1.3f, Speed = 1.25f },
             new("greatsword2") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.Axes] =
         [
             new("swing_axe1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.25f, Speed = 1.25f },
             new("swing_axe2") { Damage = 0.9f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
-            new("axe_secondary") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Windup = 2f },
-            new("swing_axe2") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
+            new("swing_axe1") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
+            new("swing_axe1") { Damage = 1.75f, Stamina = 1f, Windup = 1.15f, Speed = 1.15f },
         ],
         [WeaponClass.DualAxes] =
         [
-            new("dualaxes_secondary") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f },
+            new("dualaxes2") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f },
             new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Windup = 1.25f, Speed = 1.25f },
             new("swing_axe2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
             new("dualaxes3") { Damage = 1f, Stamina = 1f },
         ],
         [WeaponClass.Battleaxes] =
         [
-            new("battleaxe_secondary") { Damage = 0.6f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f, Windup = 1.2f, Speed = 1.2f },
+            new("battleaxe_attack1") { Damage = 0.6f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f, Windup = 1.2f, Speed = 1.2f },
             new("battleaxe_attack2") { Damage = 0.9f, Stamina = 1.1f },
             new("battleaxe_attack2") { Damage = 1f, Stamina = 1.3f },
             new("battleaxe_attack1") { Damage = 1.75f, Stamina = 1f },
         ],
         [WeaponClass.Maces] =
         [
-            new("swing_longsword2") { Damage = 1f, Stamina = 1.1f },
-            new("swing_longsword2") { Damage = 0.9f, Stamina = 1f },
+            new("swing_longsword1") { Damage = 1f, Stamina = 1.1f },
+            new("swing_longsword1") { Damage = 0.9f, Stamina = 1f },
             new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical },
             new("swing_longsword1") { Damage = 1.75f, Stamina = 1f, Stagger = 2f },
         ],
         [WeaponClass.Sledges] =
         [
-            new("battleaxe_secondary") { Damage = 0.5f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f },
+            new("battleaxe_attack1") { Damage = 0.5f, Stamina = 1.3f, Stagger = 3f, Force = 2f, Angle = 30f },
             new("battleaxe_secondary") { Damage = 0.5f, Stamina = 1.2f, Stagger = 3f, Force = 2f, Angle = 30f },
-            new("swing_sledge") { Damage = 0.8f, Stamina = 1.2f, Type = MovesetAttackType.Area, Windup = 2.2f },
+            new("swing_sledge") { Damage = 0.8f, Stamina = 1.2f, Type = MovesetAttackType.Area },
             new("swing_sledge") { Damage = 1.75f, Stamina = 1f, Type = MovesetAttackType.Area, Windup = 1.4f },
         ],
         [WeaponClass.Spears] =
@@ -128,10 +128,10 @@ internal static class Movesets
         ],
         [WeaponClass.Atgeirs] =
         [
-            new("atgeir_attack1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.15f, Speed = 1.15f },
-            new("atgeir_attack1") { Damage = 0.9f, Stamina = 1f, Windup = 1.5f },
+            new("battleaxe_attack1") { Damage = 1f, Stamina = 1.1f, Range = 1.1f, Windup = 1.15f, Speed = 1.15f },
+            new("battleaxe_attack0") { Damage = 0.9f, Stamina = 1f, Windup = 1.5f },
             new("atgeir_attack2") { Damage = 1f, Stamina = 1.2f },
-            new("atgeir_secondary") { Damage = 1.5f, Stamina = 1f, Windup = 1.5f, Speed = 1.2f },
+            new("battleaxe_attack1") { Damage = 1.5f, Stamina = 1f, Windup = 1.5f, Speed = 1.2f },
         ],
     };
 
@@ -148,6 +148,9 @@ internal static class Movesets
 
     /// <summary>The pending attack is a plunge, which always holds until landing.</summary>
     private static bool _pendingPlunge;
+
+    /// <summary>The pending attack is in the air, so its wind-up takes the jump attacks' common length.</summary>
+    private static bool _pendingJump;
 
     /// <summary>The attack the last Clone made from a pending attack.</summary>
     private static Attack _lastClone;
@@ -283,12 +286,13 @@ internal static class Movesets
         _pendingBase = null;
         _pendingArea = false;
         _pendingPlunge = false;
+        _pendingJump = false;
         if (humanoid is not Player player || player != Player.m_localPlayer)
         {
             return;
         }
 
-        AttackContext context = AttackContexts.Detect(player, out float fallen);
+        AttackContext context = AttackContexts.Detect(player, out float height);
         // With every part switched off, movesets are off.
         bool movesets = CombatConfig.MovesetsEnabled.Value && MovesetParts.Any;
 
@@ -299,7 +303,7 @@ internal static class Movesets
             MovesetEntry parts = MovesetParts.Apply(stance?.Entry);
             if (parts != null && HasAnimation(player, parts.Animation))
             {
-                SetPending(player, parts, context, fallen);
+                SetPending(player, parts, context, height);
                 if (CombatConfig.ShowMovesetMessages.Value)
                 {
                     player.Message(MessageHud.MessageType.TopLeft, stance.Describe());
@@ -362,7 +366,7 @@ internal static class Movesets
             return;
         }
 
-        SetPending(player, entry, context, fallen);
+        SetPending(player, entry, context, height);
         if (CombatConfig.ShowMovesetMessages.Value)
         {
             player.Message(MessageHud.MessageType.TopLeft, $"{weapon} {context}: {entry.Animation ?? "weapon's own animation"}");
@@ -373,13 +377,14 @@ internal static class Movesets
     /// Makes the moveset attack the one StartAttack's clone becomes. A plunge's extra damage, area hit and hold, and
     /// the armour's stamina factor, follow the same switches as the attack's own parts.
     /// </summary>
-    private static void SetPending(Player player, MovesetEntry entry, AttackContext context, float fallen)
+    private static void SetPending(Player player, MovesetEntry entry, AttackContext context, float height)
     {
         bool plunge = context == AttackContext.Plunge;
         _pending = entry;
-        _pendingDamage = plunge && MovesetParts.DamageAndStamina ? PlungeBonus(fallen) : 1f;
+        _pendingDamage = plunge && MovesetParts.DamageAndStamina ? PlungeBonus(height) : 1f;
         _pendingArea = plunge && CombatConfig.PlungeHitsArea.Value && MovesetParts.WeaponModifiers;
         _pendingPlunge = plunge && MovesetParts.AnimationModifiers;
+        _pendingJump = context is AttackContext.Jump or AttackContext.Plunge && MovesetParts.AnimationModifiers;
         _pendingStamina = context is AttackContext.Sprint or AttackContext.Roll && MovesetParts.DamageAndStamina
             ? ArmourStamina(player)
             : 1f;
@@ -433,7 +438,7 @@ internal static class Movesets
                 MovesetEntry.MakeArea(clone);
             }
 
-            MovesetMotion.Started(clone, _pending, _pendingPlunge);
+            MovesetMotion.Started(clone, _pending, _pendingPlunge, _pendingJump);
             _lastClone = clone;
         }
 
@@ -455,11 +460,11 @@ internal static class Movesets
 
     /// <summary>
     /// A plunge's damage: the jump attack's times PlungeDamage, rising by the height bonus over the 10 metres above
-    /// the minimum height.
+    /// the minimum height, measured to the ground below when the attack starts.
     /// </summary>
-    private static float PlungeBonus(float fallen)
+    private static float PlungeBonus(float height)
     {
-        float extra = Mathf.Clamp01((fallen - CombatConfig.PlungeMinHeight.Value) / 10f);
+        float extra = Mathf.Clamp01((height - CombatConfig.PlungeMinHeight.Value) / 10f);
         return CombatConfig.PlungeDamage.Value * (1f + (CombatConfig.PlungeHeightBonus.Value * extra));
     }
 

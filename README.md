@@ -19,7 +19,7 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 | Twin blades | A knife in your main hand | Quick stabs with each blade | Leap with both blades |
 | Twin chops | Axes and maces | Alternating chops ending in double hits | Cleave with both |
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts | Cleave with both |
-| Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand stab | Leap with both blades |
+| Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand slice | Leap with both blades |
 
 | Twin blades | Twin chops | Sword pair | Main-gauche |
 | :---: | :---: | :---: | :---: |
@@ -38,7 +38,7 @@ What you're doing when you attack changes the attack. Every weapon class, from f
 | --------------- | ------- |
 | Sprinting | A lunge to close the gap. |
 | Out of a roll | A quick strike that carries the roll's momentum. |
-| In the air | A jumping swing. From 2.5 metres or more it's a plunge: the swing holds at its peak as you fall and lands with you, harder the further you fall, hitting everything where you land. |
+| In the air | A jumping swing that reaches its peak quickly, however slow the animation. From 3.5 metres or more above the ground it's a plunge: the swing holds at its peak as you fall and lands with you, harder the higher you start, hitting everything where you land. |
 | Just after a perfect block | A counter at 1.75 times the damage. |
 
 Attacks on the move are quick but no stronger than a plain swing, so standing your ground still hits hardest: combo finishers do double damage and counters reward a good block. Sprint and roll attacks cost more stamina in heavy armour and less in light.
