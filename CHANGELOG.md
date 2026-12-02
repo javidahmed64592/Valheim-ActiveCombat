@@ -1,19 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
-- **For other mods:** `ActiveCombat.Api.ActiveCombatApi` lets a mod add weapon classes with their own movesets (in that mod's config file) that can be dual wielded like swords, axes, maces or knives, put any item in a class, let movesets use attack animations the mod plays itself, give its skills ActiveCombat's progression, and check whether a moveset attack is running. Animations other mods add show up in every moveset's Animation setting.
-- **Weight classes** now go by weapon class instead of attack animation. Vanilla weapons are unchanged, but two-handed weapons from other mods that only borrow a battleaxe or greatsword animation no longer get those penalties.
-- `activecombat_testkit` and `activecombat_reload` include weapon classes other mods add.
-- **Moveset part switches:** four new settings next to `[Movesets] Enabled` choose which parts of a moveset attack apply, so you can keep one and leave the rest as the weapon's own: `Animations`, `DamageAndStamina`, `WeaponModifiers` (stagger, knockback, reach, arc, hit type) and `AnimationModifiers` (wind-up and swing speed, a plunge holding until landing).
-- **Shorter config** (about 2,300 lines instead of 5,600): each moveset and stance attack keeps only its animation, damage and stamina, plus `Hands` for stances. The other per-attack values keep their tuned defaults and are removed from existing config files. Animation settings no longer list every animation; `activecombat_anim` does.
-- **Only plunges hold until landing:** a jump attack swings straight away, and holds its swing until you land only when it's a plunge. `HoldUntilLanding` is removed.
-- **Easier plunges:** an attack in the air is a plunge when you're at least `PlungeMinHeight` above the ground or water below you, instead of when you've already fallen that far, so jumping off a roof and attacking straight away plunges. The default rises from 2.5 to 3.5 metres to suit, and the height bonus goes by the height you attack from.
-- **Jump attacks reach their peak in about 0.4 seconds:** slow animations are sped up to get there, quick ones aren't sped up at all. This replaces each jump attack's own wind-up speed and works for any animation, other mods' too.
-- **Sword pair's combo** drops its third swing: right slash, left slash, then both weapons, four hits in all.
-- **Main-gauche's combo** uses the twin blades' left-hand slice for its off-hand hit, in place of the jab.
-- **Existing configs get new defaults:** a setting still at its old default moves to the new one when the game starts; one you changed stays as you set it.
-- **New moveset defaults** from playtesting, such as quick stabs and slashes for jump attacks in place of the slow leaps and overheads.
+- **Easier plunges:** an attack in the air is a plunge when you're at least 3.5 metres above the ground or water below you (`PlungeMinHeight`), so jumping off a roof and attacking straight away plunges. The height bonus goes by the height you attack from.
+- **Jump attacks** swing straight away and reach the top of their swing in about 0.4 seconds, however slow the animation. Only plunges hold until you land; `HoldUntilLanding` is removed.
+- **Moveset part switches:** `Animations`, `DamageAndStamina`, `WeaponModifiers` and `AnimationModifiers` under `[Movesets]` choose which parts of a moveset attack apply, so you can keep one and leave the rest as the weapon's own.
+- **New defaults from playtesting:** quicker jump, sprint and counter attacks for many weapon classes, a four-hit Sword pair combo (right, left, then both), a left-hand knife slice in Main-gauche's combo, and stance attacks that hit with the hand that swings.
+- **Existing configs update themselves:** a setting still at its old default moves to the new one when the game starts; one you changed stays as you set it.
+- **Shorter config** (about 2,300 lines instead of 5,600): each moveset and stance attack keeps only its animation, damage and stamina (plus `Hands` for stances). Old entries are removed, and animation settings no longer list every animation; `activecombat_anim` does.
+- **For other mods:** `ActiveCombat.Api.ActiveCombatApi` lets a mod add weapon classes with their own movesets that can be dual wielded, put items in a class, use its own attack animations in movesets, and give its skills ActiveCombat's progression. `activecombat_testkit` and `activecombat_reload` include the added classes.
+- **Weight classes** go by weapon class instead of attack animation: vanilla weapons are unchanged, but other mods' two-handed weapons that borrow a battleaxe or greatsword animation no longer get those penalties.
 
 ## 0.5.0
 
