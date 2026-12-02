@@ -28,6 +28,7 @@ public class ActiveCombatPlugin : BaseUnityPlugin
     private void Awake()
     {
         Log = Logger;
+        ConfigMigration.ReadSavedDefaults(Config);
         CombatConfig.Bind(Config);
         CommandManager.Instance.AddConsoleCommand(new TestKitCommand());
         CommandManager.Instance.AddConsoleCommand(new ReloadConfigCommand(Config));
@@ -54,6 +55,7 @@ public class ActiveCombatPlugin : BaseUnityPlugin
         Movesets.Movesets.BindConfig(Config);
         Stances.BindConfig(Config);
         Movesets.Movesets.RemoveOldEntries(Config);
+        ConfigMigration.MoveOldDefaults(Config);
     }
 
     private void OnDestroy()
