@@ -53,6 +53,7 @@ public class ActiveCombatPlugin : BaseUnityPlugin
     {
         Movesets.Movesets.BindConfig(Config);
         Stances.BindConfig(Config);
+        Movesets.Movesets.RemoveOldEntries(Config);
     }
 
     private void OnDestroy()

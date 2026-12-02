@@ -169,7 +169,6 @@ internal static class Movesets
             Bind(config, moveset.Key, moveset.Value);
         }
 
-        RemoveOldEntries(config);
         IsBound = true;
         foreach (AddedClass added in Added)
         {
@@ -183,7 +182,7 @@ internal static class Movesets
         {
             AttackContext context = Contexts[i];
             Entries[(weapon, context)] = new MovesetSettings(config, $"Moveset.{weapon}.{context}",
-                $"{weapon} attack when {Describe(context)}", defaults[i]);
+                $"{weapon} attack when {Describe(context)}", defaults[i], context == AttackContext.Jump);
         }
     }
 
@@ -221,19 +220,35 @@ internal static class Movesets
     /// <summary>A weapon of each class other mods added, for the test kit.</summary>
     public static IEnumerable<string> AddedTestKit => Added.Select(added => added.TestKitPrefab).Where(prefab => !string.IsNullOrEmpty(prefab));
 
-    /// <summary>Forgets the old one-line moveset entries still in the file, so they aren't written back.</summary>
-    private static void RemoveOldEntries(ConfigFile config)
+    /// <summary>
+    /// Per-attack fields that were settings before 0.6.0 and now keep the attack's own values. HoldUntilLanding stays
+    /// in jump attacks, which are bound before this runs, so only the other attacks' copies are orphans.
+    /// </summary>
+    private static readonly HashSet<string> RemovedFields =
+        ["Stagger", "Knockback", "Reach", "Arc", "HitType", "WindupSpeed", "SwingSpeed", "HoldUntilLanding"];
+
+    private static bool IsAttackSection(string section)
+    {
+        return section.StartsWith("Moveset.", StringComparison.Ordinal) || section.StartsWith("Stance.", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Forgets old moveset and stance entries still in the file, so they aren't written back. Runs after both are
+    /// bound, so only entries no longer used are left as orphans.
+    /// </summary>
+    public static void RemoveOldEntries(ConfigFile config)
     {
         if (AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")?.GetValue(config) is not Dictionary<ConfigDefinition, string> orphans)
         {
             return;
         }
 
-        // The one-line entries of early test builds, and the plunge sections from before plunges became jump attacks.
+        // The one-line entries of early test builds, the plunge sections from before plunges became jump attacks, and
+        // the per-attack fields that are no longer settings.
         List<ConfigDefinition> old = [.. orphans.Keys.Where(key =>
             (key.Section.StartsWith("Moveset.", StringComparison.Ordinal) && key.Section.IndexOf('.', "Moveset.".Length) < 0)
-            || ((key.Section.StartsWith("Moveset.", StringComparison.Ordinal) || key.Section.StartsWith("Stance.", StringComparison.Ordinal))
-                && key.Section.EndsWith(".Plunge", StringComparison.Ordinal)))];
+            || (IsAttackSection(key.Section)
+                && (key.Section.EndsWith(".Plunge", StringComparison.Ordinal) || RemovedFields.Contains(key.Key))))];
         if (old.Count == 0)
         {
             return;
@@ -274,19 +289,17 @@ internal static class Movesets
         }
 
         AttackContext context = AttackContexts.Detect(player, out float fallen);
-        bool movesets = CombatConfig.MovesetsEnabled.Value;
+        // With every part switched off, movesets are off.
+        bool movesets = CombatConfig.MovesetsEnabled.Value && MovesetParts.Any;
 
         // With a weapon in each hand, attacks on the move are the stance's own.
         if (movesets && !secondaryAttack && context != AttackContext.None)
         {
             DualWield.Stances.StanceAttack stance = DualWield.Stances.BeginContext(player, context);
-            if (stance != null && HasAnimation(player, stance.Entry.Animation))
+            MovesetEntry parts = MovesetParts.Apply(stance?.Entry);
+            if (parts != null && HasAnimation(player, parts.Animation))
             {
-                _pending = stance.Entry;
-                _pendingDamage = context == AttackContext.Plunge ? PlungeBonus(fallen) : 1f;
-                _pendingArea = context == AttackContext.Plunge && CombatConfig.PlungeHitsArea.Value;
-                _pendingPlunge = context == AttackContext.Plunge;
-                _pendingStamina = context is AttackContext.Sprint or AttackContext.Roll ? ArmourStamina(player) : 1f;
+                SetPending(player, parts, context, fallen);
                 if (CombatConfig.ShowMovesetMessages.Value)
                 {
                     player.Message(MessageHud.MessageType.TopLeft, stance.Describe());
@@ -332,7 +345,7 @@ internal static class Movesets
         }
 
         // Weapon, or an animation the animator doesn't have: the weapon's own attack, as in vanilla.
-        MovesetEntry entry = settings.Entry();
+        MovesetEntry entry = MovesetParts.Apply(settings.Entry());
         if (entry != null && !HasAnimation(player, entry.Animation))
         {
             if (Warned.Add(entry.Animation))
@@ -349,15 +362,27 @@ internal static class Movesets
             return;
         }
 
-        _pending = entry;
-        _pendingDamage = context == AttackContext.Plunge ? PlungeBonus(fallen) : 1f;
-        _pendingArea = context == AttackContext.Plunge && CombatConfig.PlungeHitsArea.Value;
-        _pendingPlunge = context == AttackContext.Plunge;
-        _pendingStamina = context is AttackContext.Sprint or AttackContext.Roll ? ArmourStamina(player) : 1f;
+        SetPending(player, entry, context, fallen);
         if (CombatConfig.ShowMovesetMessages.Value)
         {
-            player.Message(MessageHud.MessageType.TopLeft, $"{weapon} {context}: {entry.Animation}");
+            player.Message(MessageHud.MessageType.TopLeft, $"{weapon} {context}: {entry.Animation ?? "weapon's own animation"}");
         }
+    }
+
+    /// <summary>
+    /// Makes the moveset attack the one StartAttack's clone becomes. A plunge's extra damage, area hit and hold, and
+    /// the armour's stamina factor, follow the same switches as the attack's own parts.
+    /// </summary>
+    private static void SetPending(Player player, MovesetEntry entry, AttackContext context, float fallen)
+    {
+        bool plunge = context == AttackContext.Plunge;
+        _pending = entry;
+        _pendingDamage = plunge && MovesetParts.DamageAndStamina ? PlungeBonus(fallen) : 1f;
+        _pendingArea = plunge && CombatConfig.PlungeHitsArea.Value && MovesetParts.WeaponModifiers;
+        _pendingPlunge = plunge && MovesetParts.AnimationModifiers;
+        _pendingStamina = context is AttackContext.Sprint or AttackContext.Roll && MovesetParts.DamageAndStamina
+            ? ArmourStamina(player)
+            : 1f;
     }
 
     /// <summary>Animations already warned about, so a missing one is logged once rather than on every attack.</summary>
@@ -368,6 +393,12 @@ internal static class Movesets
 
     private static bool HasAnimation(Player player, string animation)
     {
+        // No animation: the weapon's own plays.
+        if (animation == null)
+        {
+            return true;
+        }
+
         if (_triggers == null)
         {
             if (player.m_animator == null)

@@ -5,6 +5,8 @@
 - **For other mods:** `ActiveCombat.Api.ActiveCombatApi` lets a mod add weapon classes with their own movesets (in that mod's config file) that can be dual wielded like swords, axes, maces or knives, put any item in a class, let movesets use attack animations the mod plays itself, give its skills ActiveCombat's progression, and check whether a moveset attack is running. Animations other mods add show up in every moveset's Animation setting.
 - **Weight classes** now go by weapon class instead of attack animation. Vanilla weapons are unchanged, but two-handed weapons from other mods that only borrow a battleaxe or greatsword animation no longer get those penalties.
 - `activecombat_testkit` and `activecombat_reload` include weapon classes other mods add.
+- **Movesets are opt-in:** `[Movesets] Enabled` is now off by default. Four new switches choose which parts of a moveset attack apply: `Animations`, `DamageAndStamina`, `WeaponModifiers` (stagger, knockback, reach, arc, hit type) and `AnimationModifiers` (wind-up and swing speed, holding until landing). A config saved by an earlier version keeps `Enabled` as it was.
+- **Shorter config** (about 2,300 lines instead of 5,600): each moveset and stance attack keeps only its animation, damage and stamina, plus `HoldUntilLanding` for jump attacks and `Hands` for stances. The other per-attack values keep their tuned defaults and are removed from existing config files. Animation settings no longer list every animation; `activecombat_anim` does.
 
 ## 0.5.0
 

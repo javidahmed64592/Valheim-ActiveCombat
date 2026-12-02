@@ -43,6 +43,8 @@ What you're doing when you attack changes the attack. Every weapon class, from f
 
 Attacks on the move are quick but no stronger than a plain swing, so standing your ground still hits hardest: combo finishers do double damage and counters reward a good block. Sprint and roll attacks cost more stamina in heavy armour and less in light.
 
+Movesets are off unless you turn them on with `[Movesets] Enabled`. Four switches next to it choose which parts apply, so you can keep one and leave the rest as the weapon's own: `Animations`, `DamageAndStamina`, `WeaponModifiers` (stagger, knockback, reach, arc and hit type) and `AnimationModifiers` (wind-up and swing speed, holding until landing).
+
 ## Weight Classes
 
 Weapons and shields slow you by their weight: knives none, one-handed weapons 5%, greatswords 10%, battleaxes and sledges 15%, bucklers 2%. A second weapon in your off-hand adds its own. Two-handed weapons from other mods keep their own penalty unless they're one of these classes.
@@ -80,7 +82,7 @@ Short falls hurt less, and jumping off a ledge no longer counts your jump's heig
 
 Settings are in `BepInEx/config/javidahmed64592.activecombat.cfg`, and every change above can be tuned or turned off.
 Settings marked "(Synced with server)" use the server's values when the server has the mod installed.
-Each moveset and stance attack has its own section, such as `[Moveset.Swords.Sprint]` or `[Stance.TwinBlades.Step1]`.
+Each moveset and stance attack has its own section, such as `[Moveset.Swords.Sprint]` or `[Stance.TwinBlades.Step1]`, with its animation, damage and stamina (and holding until landing, for jump attacks).
 
 Console commands for trying them out (devcommands): `activecombat_testkit` gives a weapon of each class plus a second set for dual wielding, `activecombat_anim <animation>` plays any attack animation, and `activecombat_reload` reloads the config.
 

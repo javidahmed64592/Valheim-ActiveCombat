@@ -144,7 +144,8 @@ internal static class Stances
             {
                 (MovesetEntry entry, StanceHands hands) = ContextDefaults[stance.Key][i];
                 ContextAttacks[(stance.Key, Contexts[i])] = new MovesetSettings(config, $"Stance.{stance.Key}.{Contexts[i]}",
-                    $"{stance.Key} attack when {Movesets.Movesets.Describe(Contexts[i])}", entry, hands);
+                    $"{stance.Key} attack when {Movesets.Movesets.Describe(Contexts[i])}", entry,
+                    Contexts[i] == AttackContext.Jump, hands);
             }
         }
     }

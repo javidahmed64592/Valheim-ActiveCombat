@@ -25,9 +25,6 @@ internal sealed class StanceStepSettings
     private readonly ConfigEntry<StanceHands> _hands;
     private readonly ConfigEntry<float> _damage;
     private readonly ConfigEntry<float> _stamina;
-    private readonly ConfigEntry<float> _stagger;
-    private readonly ConfigEntry<float> _windup;
-    private readonly ConfigEntry<float> _speed;
 
     public StanceStepSettings(ConfigFile config, string section, string attack, string animation, StanceHands hands,
         float damage, float stamina)
@@ -39,11 +36,9 @@ internal sealed class StanceStepSettings
                 new ConfigurationManagerAttributes { IsAdminOnly = true, Order = order-- });
         }
 
-        string[] animations = [None, WeaponStep + "1", WeaponStep + "2", WeaponStep + "3", .. MovesetAnimations.All];
         _animation = config.Bind(section, "Animation", animation,
-            Describe($"The animation of the {attack}. None ends the combo here (for a heavy, the weapon's own secondary "
-                + "attack plays). WeaponStep1 to 3 play the main-hand weapon's own combo steps.",
-                new AcceptableValueList<string>(animations)));
+            Describe($"The animation of the {attack}; activecombat_anim lists them. None ends the combo here (for a heavy, "
+                + "the weapon's own secondary attack plays). WeaponStep1 to 3 play the main-hand weapon's own combo steps."));
         _hands = config.Bind(section, "Hands", hands,
             Describe("Which weapon each hit uses: Right (main hand), Left (off-hand), Both (each weapon deals half the "
                 + "damage), or RightThenLeft and LeftThenRight for animations that hit twice."));
@@ -51,12 +46,6 @@ internal sealed class StanceStepSettings
             Describe("Damage, times the hitting weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
         _stamina = config.Bind(section, "Stamina", stamina,
             Describe("Stamina cost, times the main-hand weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
-        _stagger = config.Bind(section, "Stagger", 1f,
-            Describe("Stagger, times the weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
-        _windup = config.Bind(section, "WindupSpeed", 1f,
-            Describe("How fast the wind-up plays, until the swing starts.", new AcceptableValueRange<float>(0.25f, 4f)));
-        _speed = config.Bind(section, "SwingSpeed", 1f,
-            Describe("How fast the swing and recovery play.", new AcceptableValueRange<float>(0.25f, 4f)));
     }
 
     /// <summary>The step as set now, with WeaponStep resolved for the main-hand weapon; null for None.</summary>
@@ -69,9 +58,6 @@ internal sealed class StanceStepSettings
             {
                 Damage = _damage.Value,
                 Stamina = _stamina.Value,
-                Stagger = _stagger.Value,
-                Windup = _windup.Value,
-                Speed = _speed.Value,
             }, _hands.Value);
     }
 

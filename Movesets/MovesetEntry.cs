@@ -16,7 +16,10 @@ public enum MovesetAttackType
 /// </summary>
 public sealed class MovesetEntry(string animation)
 {
-    /// <summary>The animation trigger to play, e.g. <c>mace_secondary</c> or a combo step like <c>swing_longsword2</c>.</summary>
+    /// <summary>
+    /// The animation trigger to play, e.g. <c>mace_secondary</c> or a combo step like <c>swing_longsword2</c>. Null
+    /// inside ActiveCombat when moveset animations are off, keeping the weapon's own.
+    /// </summary>
     public string Animation { get; set; } = animation;
 
     /// <summary>Multipliers on the weapon's own primary attack.</summary>
@@ -44,9 +47,13 @@ public sealed class MovesetEntry(string animation)
     /// <summary>Turns the clone of the weapon's primary attack into this one.</summary>
     internal void ApplyTo(Attack attack, float damage, float stamina)
     {
-        attack.m_attackAnimation = Animation;
-        attack.m_attackChainLevels = 0;
-        attack.m_attackRandomAnimations = 0;
+        if (Animation != null)
+        {
+            attack.m_attackAnimation = Animation;
+            attack.m_attackChainLevels = 0;
+            attack.m_attackRandomAnimations = 0;
+        }
+
         attack.m_damageMultiplier *= Damage * damage;
         attack.m_attackStamina *= Stamina * stamina;
         attack.m_staggerMultiplier *= Stagger;
