@@ -82,7 +82,7 @@ Short falls hurt less, and jumping off a ledge no longer counts your jump's heig
 
 Settings are in `BepInEx/config/javidahmed64592.activecombat.cfg`, and every change above can be tuned or turned off.
 Settings marked "(Synced with server)" use the server's values when the server has the mod installed.
-Each moveset and stance attack has its own section, such as `[Moveset.Swords.Sprint]` or `[Stance.TwinBlades.Step1]`,, with its animation, damage and stamina.
+Each moveset and stance attack has its own section, such as `[Moveset.Swords.Sprint]` or `[Stance.TwinBlades.Step1]`, with its animation, damage and stamina.
 
 Console commands for trying them out (devcommands): `activecombat_testkit` gives a weapon of each class plus a second set for dual wielding, `activecombat_anim <animation>` plays any attack animation, and `activecombat_reload` reloads the config.
 
@@ -90,7 +90,7 @@ Console commands for trying them out (devcommands): `activecombat_testkit` gives
 
 - Other mods that change the left hand, equip or reload times, food, stamina, eitr, adrenaline, magic costs, fall damage, damage taken or skill experience may conflict with this mod.
 - [SkillTracker](https://thunderstore.io/c/valheim/p/Aestelwen/SkillTracker/) shows the experience each hit, block and dodge gives.
-- Weapons from other mods get a moveset when they're like a game weapon (the same skill and attack), and otherwise attack as their mod made them. Mods can add their own weapon classes, animations and skills through [`ActiveCombatApi`](Api/ActiveCombatApi.cs); its comments say how.
+- Weapons from other mods get a moveset when they're like a game weapon (the same skill and attack), and otherwise attack as their mod made them. Mods can add their own weapon classes, animations and skills through `ActiveCombatApi`; its comments say how.
 - Ctrl is also crouch, so swapping weapons on the hotbar while crouching puts one-handed weapons in your off-hand. The key can be changed with `OffHandKey`.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which; the rest keeps working.
 - This mod has not been tested with a gamepad, only with keyboard and mouse.
