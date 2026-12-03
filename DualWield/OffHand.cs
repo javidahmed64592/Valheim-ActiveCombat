@@ -28,6 +28,10 @@ internal enum OffHandModifier
 /// anything but a shield or torch. The off-hand weapon blocks and parries, as a shield would, since the game blocks
 /// with whatever is in the left hand. Spears stay main-hand only.
 /// </para>
+/// <para>
+/// An off-hand weapon needs a main-hand item: unequipping the main-hand weapon unequips the off-hand one too, rather
+/// than letting the game attack with it from the empty right hand.
+/// </para>
 /// </summary>
 internal static class OffHand
 {
@@ -170,6 +174,52 @@ internal static class OffHand
 
         humanoid.m_leftItem = null;
         return left;
+    }
+
+    /// <summary>Set while the game sheathes weapons, which empties the main hand without the weapon going away.</summary>
+    private static int _hiding;
+
+    public static void BeginHide()
+    {
+        _hiding++;
+    }
+
+    public static void EndHide()
+    {
+        _hiding--;
+    }
+
+    /// <summary>The item is the main-hand item, in hand or sheathed.</summary>
+    public static bool IsMainHand(Humanoid humanoid, ItemDrop.ItemData item)
+    {
+        return item != null && (humanoid.m_rightItem == item || humanoid.m_hiddenRightItem == item);
+    }
+
+    /// <summary>
+    /// An off-hand weapon never fights alone: with no main-hand item, in hand or sheathed, it's unequipped, so the
+    /// game can't attack with it from the empty right hand. A weapon only ever goes to the main hand when it was
+    /// equipped there. The game draws and loads the left hand first, so this runs once the main hand is settled:
+    /// after it's unequipped, after drawing, after loading, and before an attack.
+    /// </summary>
+    public static void DropLoneOffHand(Humanoid humanoid, bool triggerEquipEffects)
+    {
+        if (humanoid is not Player || _hiding > 0 || humanoid.m_rightItem != null || humanoid.m_hiddenRightItem != null)
+        {
+            return;
+        }
+
+        ItemDrop.ItemData left = humanoid.m_leftItem;
+        if (IsMarked(left) && IsEligible(left))
+        {
+            humanoid.UnequipItem(left, triggerEquipEffects);
+        }
+
+        ItemDrop.ItemData hiddenLeft = humanoid.m_hiddenLeftItem;
+        if (IsMarked(hiddenLeft) && IsEligible(hiddenLeft))
+        {
+            humanoid.m_hiddenLeftItem = null;
+            humanoid.SetupVisEquipment(humanoid.m_visEquipment, isRagdoll: false);
+        }
     }
 
     /// <summary>Puts the off-hand weapon back next to the new main-hand weapon, or unequips it if that can't hold one.</summary>

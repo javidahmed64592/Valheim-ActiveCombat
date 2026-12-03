@@ -5,6 +5,8 @@ using ActiveCombat.Movesets;
 
 using BepInEx.Configuration;
 
+using UnityEngine;
+
 namespace ActiveCombat.DualWield;
 
 /// <summary>
@@ -278,24 +280,24 @@ internal static class Stances
         switch (stance.Hands)
         {
             case StanceHands.Left:
-                attack.m_weapon = left;
+                state.Strike(left);
                 break;
             case StanceHands.RightThenLeft:
-                attack.m_weapon = hit == 0 ? right : left;
+                state.Strike(hit == 0 ? right : left);
                 break;
             case StanceHands.LeftThenRight:
-                attack.m_weapon = hit == 0 ? left : right;
+                state.Strike(hit == 0 ? left : right);
                 break;
             case StanceHands.Both:
                 attack.m_damageMultiplier *= 0.5f;
                 attack.m_staggerMultiplier *= 0.5f;
                 attack.m_forceMultiplier *= 0.5f;
-                attack.m_weapon = left;
+                state.Strike(left);
                 attack.OnAttackTrigger();
-                attack.m_weapon = right;
+                state.Strike(right);
                 break;
             default:
-                attack.m_weapon = right;
+                state.Strike(right);
                 break;
         }
 
@@ -330,7 +332,12 @@ internal static class Stances
         }
     }
 
-    /// <summary>The attack's weapon and multipliers before a hit, put back after it.</summary>
+    /// <summary>
+    /// The attack's weapon, multipliers and on-hit effects before a hit, put back after it. Some weapons' on-hit
+    /// effects belong to their attack rather than the weapon (the Ashlands lightning weapons' chain lightning, the
+    /// blood weapons' extra damage at low health, health and eitr gained on hit), and the attack is the main-hand
+    /// weapon's, so a hit with the other hand takes them from that weapon's own attack.
+    /// </summary>
     internal sealed class HitState(Attack attack)
     {
         private readonly Attack _attack = attack;
@@ -338,6 +345,31 @@ internal static class Stances
         private readonly float _damage = attack.m_damageMultiplier;
         private readonly float _stagger = attack.m_staggerMultiplier;
         private readonly float _force = attack.m_forceMultiplier;
+        private readonly GameObject _spawnOnHit = attack.m_spawnOnHit;
+        private readonly float _spawnOnHitChance = attack.m_spawnOnHitChance;
+        private readonly float _damagePerMissingHealth = attack.m_damageMultiplierPerMissingHP;
+        private readonly float _damageByHealthMissing = attack.m_damageMultiplierByTotalHealthMissing;
+        private readonly float _healthReturn = attack.m_attackHealthReturnHit;
+        private readonly float _eitrAdd = attack.m_attackEitrAdd;
+
+        /// <summary>The next hit is with this weapon, and with its on-hit effects.</summary>
+        public void Strike(ItemDrop.ItemData weapon)
+        {
+            _attack.m_weapon = weapon;
+            Attack own = weapon == _weapon ? null : weapon?.m_shared.m_attack;
+            if (own == null)
+            {
+                RestoreEffects();
+                return;
+            }
+
+            _attack.m_spawnOnHit = own.m_spawnOnHit;
+            _attack.m_spawnOnHitChance = own.m_spawnOnHitChance;
+            _attack.m_damageMultiplierPerMissingHP = own.m_damageMultiplierPerMissingHP;
+            _attack.m_damageMultiplierByTotalHealthMissing = own.m_damageMultiplierByTotalHealthMissing;
+            _attack.m_attackHealthReturnHit = own.m_attackHealthReturnHit;
+            _attack.m_attackEitrAdd = own.m_attackEitrAdd;
+        }
 
         public void Restore()
         {
@@ -345,6 +377,17 @@ internal static class Stances
             _attack.m_damageMultiplier = _damage;
             _attack.m_staggerMultiplier = _stagger;
             _attack.m_forceMultiplier = _force;
+            RestoreEffects();
+        }
+
+        private void RestoreEffects()
+        {
+            _attack.m_spawnOnHit = _spawnOnHit;
+            _attack.m_spawnOnHitChance = _spawnOnHitChance;
+            _attack.m_damageMultiplierPerMissingHP = _damagePerMissingHealth;
+            _attack.m_damageMultiplierByTotalHealthMissing = _damageByHealthMissing;
+            _attack.m_attackHealthReturnHit = _healthReturn;
+            _attack.m_attackEitrAdd = _eitrAdd;
         }
     }
 }
