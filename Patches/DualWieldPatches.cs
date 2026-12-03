@@ -43,6 +43,78 @@ internal static class Humanoid_EquipItem_DualWieldPatch
     }
 }
 
+/// <summary>Unequipping the main-hand weapon unequips the off-hand weapon too.</summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.UnequipItem))]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_UnequipItem_DualWieldPatch
+{
+    private static void Prefix(Humanoid __instance, ItemDrop.ItemData item, out bool __state)
+    {
+        __state = OffHand.IsMainHand(__instance, item);
+    }
+
+    private static void Postfix(Humanoid __instance, bool triggerEquipEffects, bool __state)
+    {
+        if (__state)
+        {
+            OffHand.DropLoneOffHand(__instance, triggerEquipEffects);
+        }
+    }
+}
+
+/// <summary>Sheathing empties the main hand for a while, which doesn't count as unequipping it.</summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.HideHandItems))]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_HideHandItems_DualWieldPatch
+{
+    private static void Prefix()
+    {
+        OffHand.BeginHide();
+    }
+
+    private static void Finalizer()
+    {
+        OffHand.EndHide();
+    }
+}
+
+/// <summary>Drawing weapons whose main-hand weapon can't be drawn (e.g. it broke) leaves the off-hand one sheathed.</summary>
+[HarmonyPatch(typeof(Humanoid), "ShowHandItems")]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_ShowHandItems_DualWieldPatch
+{
+    private static void Postfix(Humanoid __instance)
+    {
+        OffHand.DropLoneOffHand(__instance, triggerEquipEffects: false);
+    }
+}
+
+/// <summary>An off-hand weapon saved without its main-hand weapon isn't equipped on loading.</summary>
+[HarmonyPatch(typeof(Player), "EquipInventoryItems")]
+[Feature(OffHand.Feature)]
+internal static class Player_EquipInventoryItems_DualWieldPatch
+{
+    private static void Postfix(Player __instance)
+    {
+        OffHand.DropLoneOffHand(__instance, triggerEquipEffects: false);
+    }
+}
+
+/// <summary>
+/// Before any attack, and before movesets read the weapons: never attack with an off-hand weapon from the empty
+/// right hand.
+/// </summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
+[HarmonyPriority(Priority.High)]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_StartAttack_DualWieldPatch
+{
+    private static void Prefix(Humanoid __instance)
+    {
+        OffHand.DropLoneOffHand(__instance, triggerEquipEffects: true);
+    }
+}
+
 /// <summary>
 /// A sheathed off-hand weapon goes on the back, crossed with the main-hand one: a knife on the hip where a torch goes,
 /// anything else on a mirror image of the one-handed back slot. The game would put both on the same back slot.

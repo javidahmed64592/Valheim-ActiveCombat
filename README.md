@@ -25,10 +25,11 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 | :---: | :---: | :---: | :---: |
 | ![Twin blades](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_twin_blades.png) | ![Twin chops](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_twin_chops.png) | ![Sword pair](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_sword_pair.png) | ![Main-gauche](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_main_gauche.png) |
 
-- Each hit uses the weapon that strikes it, for its damage, skill experience and durability.
+- Each hit uses the weapon that strikes it, for its damage, effects, skill experience and durability.
 - No shield means no shield: your off-hand weapon blocks and parries, with its own weaker block.
 - Each stance has its own sprint, roll, jump and counter attacks (see Movesets).
 - Your off-hand weapon stays put when you change your main weapon, sheathe or log out. Sheathed, the pair crosses on your back.
+- An off-hand weapon needs a main weapon: unequip your main weapon and the off-hand one comes off too.
 
 ## Movesets
 
