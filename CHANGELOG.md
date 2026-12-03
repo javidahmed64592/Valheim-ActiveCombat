@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.2
 
 - **Fixed** an off-hand weapon fighting on its own after you unequip your main weapon: your empty right hand attacked with the off-hand weapon's moves, damage and effects. Unequipping (or losing) your main weapon now unequips your off-hand weapon too, and an off-hand weapon only ever goes back to your left hand.
 - **Fixed** dual-wield hits using the main-hand weapon's on-hit effects whichever hand struck: the Ashlands lightning weapons' chain lightning, the blood weapons' extra damage at low health, and health or eitr gained on hit now come from the weapon that lands the hit.
