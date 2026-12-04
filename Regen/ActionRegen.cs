@@ -65,8 +65,8 @@ internal static class ActionRegen
         }
         else
         {
-            // GetCurrentWeapon returns the unarmed weapon when your hands are empty, so punching uses Unarmed.
-            ItemDrop.ItemData weapon = player.GetCurrentWeapon();
+            // The weapon in hand is the unarmed weapon when your hands are empty, so punching uses Unarmed.
+            ItemDrop.ItemData weapon = DualWield.OffHand.FightingWeapon(player);
             skill = weapon != null ? player.GetSkillFactor(weapon.m_shared.m_skillType) : 0f;
         }
         return CombatConfig.StaminaRegenWhileActing.Value * skill;

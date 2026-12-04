@@ -50,7 +50,7 @@ internal static class HitDamage
     /// <summary>What a plain hit from the player's weapon does to a target with no resistances.</summary>
     private static float NormalDamage(Player player)
     {
-        ItemDrop.ItemData weapon = player.GetCurrentWeapon();
+        ItemDrop.ItemData weapon = DualWield.OffHand.FightingWeapon(player);
         if (weapon == null)
         {
             return 0f;
