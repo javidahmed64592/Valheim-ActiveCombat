@@ -20,7 +20,7 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 | Twin chops | Axes and maces | Alternating chops ending in double hits | Cleave with both |
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts | Cleave with both |
 | Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand slice | Leap with both blades |
-| Fist and knife, sword, axe or mace | An empty main hand and an off-hand weapon | Punches woven with off-hand strikes | Kick |
+| Off-hand knife, sword, axe or mace | An empty main hand and an off-hand weapon | A combo with the off-hand weapon | Kick |
 
 | Twin blades | Twin chops | Sword pair | Main-gauche |
 | :---: | :---: | :---: | :---: |
@@ -30,7 +30,7 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 - No shield means no shield: your off-hand weapon blocks and parries, with its own weaker block.
 - Each stance has its own sprint, roll, jump and counter attacks (see Movesets).
 - Your off-hand weapon stays put when you change your main weapon, sheathe or log out. Sheathed, the pair crosses on your back.
-- In a fist stance your punches train Unarmed and your weapon hits train the weapon's skill. Unequip your main weapon to switch into one, or Ctrl-equip a weapon with your hands empty.
+- Unequip your main weapon to fight with your off-hand weapon alone, or Ctrl-equip a weapon with your hands empty.
 
 ## Movesets
 

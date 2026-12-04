@@ -66,7 +66,7 @@ internal static class AdrenalineFlow
             return rate;
         }
 
-        ItemDrop.ItemData weapon = player.GetCurrentWeapon();
+        ItemDrop.ItemData weapon = DualWield.OffHand.FightingWeapon(player);
         float skill = weapon != null ? player.GetSkillFactor(weapon.m_shared.m_skillType) : 0f;
         return rate * (1f - (CombatConfig.AdrenalineSkillDecayReduction.Value * skill));
     }

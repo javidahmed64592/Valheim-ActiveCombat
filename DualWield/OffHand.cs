@@ -29,8 +29,8 @@ internal enum OffHandModifier
 /// with whatever is in the left hand. Spears stay main-hand only.
 /// </para>
 /// <para>
-/// An off-hand weapon with an empty main hand fights in a fist stance: the right hand punches, the left strikes with
-/// the weapon, and the heavy is a kick. Unequipping the main-hand weapon leaves the off-hand one where it is.
+/// An off-hand weapon with an empty main hand fights in an off-hand stance: the weapon strikes from the left hand and
+/// the heavy is a kick. Unequipping the main-hand weapon leaves the off-hand one where it is.
 /// </para>
 /// </summary>
 internal static class OffHand
@@ -65,6 +65,15 @@ internal static class OffHand
             OffHandModifier.Ctrl => UnityInput.Current.GetKey(KeyCode.LeftControl) || UnityInput.Current.GetKey(KeyCode.RightControl),
             _ => UnityInput.Current.GetKey(KeyCode.LeftAlt) || UnityInput.Current.GetKey(KeyCode.RightAlt),
         };
+    }
+
+    /// <summary>
+    /// The weapon the player fights with, for skill and damage reckoning: the off-hand weapon with an empty main hand
+    /// (the game's weapon in hand is then the fists), otherwise the game's weapon in hand.
+    /// </summary>
+    public static ItemDrop.ItemData FightingWeapon(Humanoid humanoid)
+    {
+        return IsLoneOffHand(humanoid) ? humanoid.m_leftItem : humanoid.GetCurrentWeapon();
     }
 
     /// <summary>A weapon in each hand.</summary>
@@ -177,8 +186,8 @@ internal static class OffHand
         return left;
     }
 
-    /// <summary>An empty main hand and an off-hand weapon: the fist stances.</summary>
-    public static bool IsFistAndWeapon(Humanoid humanoid)
+    /// <summary>An empty main hand and an off-hand weapon: the off-hand stances.</summary>
+    public static bool IsOffHandOnly(Humanoid humanoid)
     {
         return Enabled && IsLoneOffHand(humanoid);
     }
@@ -190,8 +199,9 @@ internal static class OffHand
 
     /// <summary>
     /// After the game's GetCurrentWeapon: with an empty main hand and an off-hand weapon, the weapon in hand is the
-    /// fists, not the off-hand weapon (the game would attack with it from the empty right hand). The fist stances
-    /// strike with the off-hand weapon where their animations swing the left hand.
+    /// fists, not the off-hand weapon (the game would attack with it from the empty right hand). The off-hand
+    /// stances strike with the off-hand weapon in animations that swing the left hand, and the fists' kick is their
+    /// heavy.
     /// </summary>
     public static void CurrentWeapon(Humanoid humanoid, ref ItemDrop.ItemData weapon)
     {

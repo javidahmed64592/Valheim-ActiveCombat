@@ -102,8 +102,8 @@ internal static class VisEquipment_SetBackEquipped_DualWieldPatch
 }
 
 /// <summary>
-/// With a weapon in each hand, or an off-hand weapon and an empty main hand, the character stands and moves in a
-/// dual-weapon pose.
+/// With a weapon in each hand, the character stands and moves in a dual-weapon pose. An off-hand weapon alone keeps
+/// the game's pose for it, as a main-hand weapon alone does.
 /// </summary>
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.SetupAnimationState))]
 [Feature(OffHand.Feature)]
@@ -111,7 +111,7 @@ internal static class Humanoid_SetupAnimationState_DualWieldPatch
 {
     private static void Postfix(Humanoid __instance)
     {
-        if (OffHand.IsDualWielding(__instance) || OffHand.IsFistAndWeapon(__instance))
+        if (OffHand.IsDualWielding(__instance))
         {
             __instance.SetAnimationState(OffHand.Pose(__instance));
         }

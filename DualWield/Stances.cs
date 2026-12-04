@@ -13,7 +13,7 @@ namespace ActiveCombat.DualWield;
 /// <para>
 /// Power stances: with a weapon in each hand, the primary attack becomes the stance's combo and the secondary attack
 /// its heavy, both made from the game's own dual-weapon animations. With an empty main hand and an off-hand weapon,
-/// a fist stance: right-hand hits are punches with the fists, left-hand hits the weapon, and the heavy is the kick.
+/// an off-hand stance: the weapon strikes in animations that swing the left hand alone, and the heavy is the kick.
 /// Each hit uses the weapon in the hand that strikes, for its damage, skill experience, durability and effects; a hit
 /// with both hands strikes once with each weapon at half the damage. The combo's last step gets the weapon's finisher bonus, as a vanilla combo does.
 /// </para>
@@ -66,31 +66,31 @@ internal static class Stances
             ("WeaponStep3", StanceHands.Right, 1f, 1f),
         ], ("dual_knives_secondary", StanceHands.Both, 2f, 2f)),
 
-        // Fist stances: right-hand hits are punches, left-hand hits the weapon. Punches cost half the weapon's stamina.
-        // No heavy of their own, so the fists' kick plays.
-        [DualStance.FistAndKnife] = new(
+        // Off-hand stances: every hit with the off-hand weapon, in animations that swing the left hand alone. No heavy
+        // of their own, so the fists' kick plays.
+        [DualStance.OffHandKnife] = new(
         [
-            ("unarmed_attack0", StanceHands.Right, 1f, 0.5f),
+            ("unarmed_attack1", StanceHands.Left, 1f, 1f),
             ("dual_knives1", StanceHands.Left, 1f, 1f),
             ("unarmed_attack1", StanceHands.Left, 1f, 1f),
         ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f)),
-        [DualStance.FistAndSword] = new(
+        [DualStance.OffHandSword] = new(
         [
-            ("unarmed_attack0", StanceHands.Right, 1f, 0.5f),
             ("dualaxes1", StanceHands.Left, 1f, 1f),
-            ("dualaxes2", StanceHands.LeftThenRight, 1f, 1.2f),
-        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f)),
-        [DualStance.FistAndAxe] = new(
-        [
-            ("unarmed_attack0", StanceHands.Right, 1f, 0.5f),
             ("dualaxes0", StanceHands.Left, 1f, 1f),
-            ("dualaxes3", StanceHands.RightThenLeft, 1f, 1.2f),
-        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f)),
-        [DualStance.FistAndMace] = new(
-        [
-            ("unarmed_attack0", StanceHands.Right, 1f, 0.5f),
             ("dualaxes1", StanceHands.Left, 1f, 1f),
-            ("dualaxes3", StanceHands.RightThenLeft, 1f, 1.2f),
+        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f)),
+        [DualStance.OffHandAxe] = new(
+        [
+            ("dualaxes0", StanceHands.Left, 1f, 1f),
+            ("dualaxes1", StanceHands.Left, 1f, 1f),
+            ("dualaxes0", StanceHands.Left, 1f, 1f),
+        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f)),
+        [DualStance.OffHandMace] = new(
+        [
+            ("dualaxes0", StanceHands.Left, 1f, 1f),
+            ("dualaxes1", StanceHands.Left, 1f, 1f),
+            ("dualaxes0", StanceHands.Left, 1f, 1f),
         ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f)),
     };
 
@@ -134,31 +134,31 @@ internal static class Stances
             (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Right),
             (new("dual_knives1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
         ],
-        [DualStance.FistAndKnife] =
+        [DualStance.OffHandKnife] =
         [
             (new("dual_knives1") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Left),
             (new("unarmed_attack1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.3f }, StanceHands.Left),
             (new("dual_knives1") { Damage = 1f, Stamina = 1.2f }, StanceHands.Left),
             (new("unarmed_attack1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
         ],
-        [DualStance.FistAndSword] =
+        [DualStance.OffHandSword] =
         [
             (new("dualaxes1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
-            (new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Speed = 1.25f }, StanceHands.LeftThenRight),
+            (new("dualaxes0") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f }, StanceHands.Left),
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Left),
             (new("dualaxes1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
         ],
-        [DualStance.FistAndAxe] =
+        [DualStance.OffHandAxe] =
         [
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f }, StanceHands.Left),
-            (new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Speed = 1.25f }, StanceHands.LeftThenRight),
+            (new("dualaxes1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f }, StanceHands.Left),
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Left),
-            (new("dualaxes3") { Damage = 0.9f, Stamina = 1f }, StanceHands.RightThenLeft),
+            (new("dualaxes0") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
         ],
-        [DualStance.FistAndMace] =
+        [DualStance.OffHandMace] =
         [
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f, Windup = 1.8f }, StanceHands.Left),
-            (new("dualaxes2") { Damage = 0.5f, Stamina = 1f, Speed = 1.25f }, StanceHands.LeftThenRight),
+            (new("dualaxes1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f }, StanceHands.Left),
             (new("dualaxes0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Left),
             (new("dualaxes1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
         ],
@@ -221,7 +221,7 @@ internal static class Stances
 
         // With an empty main hand, the fists are the main hand, and the stance's attacks are built on the off-hand weapon.
         ItemDrop.ItemData mainHand = MainHand(player, stance);
-        ItemDrop.ItemData source = DualStances.IsFist(stance) ? player.m_leftItem : mainHand;
+        ItemDrop.ItemData source = DualStances.IsOffHandOnly(stance) ? player.m_leftItem : mainHand;
         if (secondary)
         {
             StanceStep heavy = Heavies[stance].Step(mainHand);
@@ -279,15 +279,15 @@ internal static class Stances
             return null;
         }
 
-        ItemDrop.ItemData source = DualStances.IsFist(stance) ? player.m_leftItem : player.m_rightItem;
+        ItemDrop.ItemData source = DualStances.IsOffHandOnly(stance) ? player.m_leftItem : player.m_rightItem;
         _starting = new StanceAttack(stance, new StanceStep(entry, settings.Hands), -1, 0, source, context.ToString());
         return _starting;
     }
 
-    /// <summary>The main-hand weapon: the fists in a fist stance.</summary>
+    /// <summary>The main-hand weapon: the fists in an off-hand stance.</summary>
     private static ItemDrop.ItemData MainHand(Humanoid humanoid, DualStance stance)
     {
-        return DualStances.IsFist(stance) ? humanoid.m_unarmedWeapon?.m_itemData : humanoid.m_rightItem;
+        return DualStances.IsOffHandOnly(stance) ? humanoid.m_unarmedWeapon?.m_itemData : humanoid.m_rightItem;
     }
 
     /// <summary>The stance attack about to start won't, e.g. its animation is missing.</summary>
@@ -386,7 +386,7 @@ internal static class Stances
 
         /// <summary>
         /// The weapon whose primary attack the stance attack is built on, for its stamina and effects: the main-hand
-        /// weapon, or the off-hand weapon in a fist stance.
+        /// weapon, or the off-hand weapon in an off-hand stance.
         /// </summary>
         public readonly ItemDrop.ItemData Source = source;
 
