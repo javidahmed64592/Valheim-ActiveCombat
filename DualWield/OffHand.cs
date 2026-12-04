@@ -29,8 +29,8 @@ internal enum OffHandModifier
 /// with whatever is in the left hand. Spears stay main-hand only.
 /// </para>
 /// <para>
-/// An off-hand weapon with an empty main hand fights in an off-hand stance: the weapon strikes from the left hand and
-/// the heavy is a kick. Unequipping the main-hand weapon leaves the off-hand one where it is.
+/// An off-hand weapon with an empty main hand fights in an off-hand stance: the weapon's own combo, mirrored to swing
+/// from the left hand (<see cref="OffHandMirror"/>), and a kick as the heavy. Unequipping the main-hand weapon leaves the off-hand one where it is.
 /// </para>
 /// </summary>
 internal static class OffHand
@@ -200,8 +200,7 @@ internal static class OffHand
     /// <summary>
     /// After the game's GetCurrentWeapon: with an empty main hand and an off-hand weapon, the weapon in hand is the
     /// fists, not the off-hand weapon (the game would attack with it from the empty right hand). The off-hand
-    /// stances strike with the off-hand weapon in animations that swing the left hand, and the fists' kick is their
-    /// heavy.
+    /// stances strike with the off-hand weapon in its own animations, mirrored, and the fists' kick is their heavy.
     /// </summary>
     public static void CurrentWeapon(Humanoid humanoid, ref ItemDrop.ItemData weapon)
     {

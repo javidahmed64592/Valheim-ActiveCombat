@@ -20,7 +20,7 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 | Twin chops | Axes and maces | Alternating chops ending in double hits | Cleave with both |
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts | Cleave with both |
 | Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand slice | Leap with both blades |
-| Off-hand knife, sword, axe or mace | An empty main hand and an off-hand weapon | A combo with the off-hand weapon | Kick |
+| Off-hand knife, sword, axe or mace | An empty main hand and an off-hand weapon | The weapon's own combo, swung from the left hand | Kick |
 
 | Twin blades | Twin chops | Sword pair | Main-gauche |
 | :---: | :---: | :---: | :---: |

@@ -19,16 +19,16 @@ internal enum DualStance
     /// <summary>A sword, axe or mace with an off-hand knife: the main weapon's own combo with a quick off-hand stab.</summary>
     MainGauche = 4,
 
-    /// <summary>An empty main hand and an off-hand knife: stabs and slices with the knife, and a kick.</summary>
+    /// <summary>An empty main hand and an off-hand knife: the knife's own combo, mirrored, and a kick.</summary>
     OffHandKnife = 5,
 
-    /// <summary>An empty main hand and an off-hand sword: cuts with the sword, and a kick.</summary>
+    /// <summary>An empty main hand and an off-hand sword: the sword's own combo, mirrored, and a kick.</summary>
     OffHandSword = 6,
 
-    /// <summary>An empty main hand and an off-hand axe: chops with the axe, and a kick.</summary>
+    /// <summary>An empty main hand and an off-hand axe: the axe's own combo, mirrored, and a kick.</summary>
     OffHandAxe = 7,
 
-    /// <summary>An empty main hand and an off-hand mace: blows with the mace, and a kick.</summary>
+    /// <summary>An empty main hand and an off-hand mace: the mace's own combo, mirrored, and a kick.</summary>
     OffHandMace = 8,
 }
 

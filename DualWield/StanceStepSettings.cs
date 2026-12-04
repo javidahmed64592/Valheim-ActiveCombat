@@ -14,7 +14,7 @@ internal sealed class StanceStep(MovesetEntry entry, StanceHands hands)
 /// <summary>
 /// The config fields for one stance attack, in their own section such as <c>[Stance.TwinBlades.Step1]</c>. A combo
 /// ends at the first step whose Animation is None. WeaponStep1 to WeaponStep3 play the main-hand weapon's own combo
-/// steps, so one stance works for whichever weapon leads it.
+/// steps (the off-hand weapon's in an off-hand stance), so one stance works for whichever weapon leads it.
 /// </summary>
 internal sealed class StanceStepSettings
 {
@@ -38,7 +38,7 @@ internal sealed class StanceStepSettings
 
         _animation = config.Bind(section, "Animation", animation,
             Describe($"The animation of the {attack}; activecombat_anim lists them. None ends the combo here (for a heavy, "
-                + "the weapon's own secondary attack plays). WeaponStep1 to 3 play the main-hand weapon's own combo steps."));
+                + "the weapon's own secondary attack plays). WeaponStep1 to 3 play the main-hand weapon's own combo steps (the off-hand weapon's in an off-hand stance)."));
         _hands = config.Bind(section, "Hands", hands,
             Describe("Which weapon each hit uses: Right (main hand), Left (off-hand), Both (each weapon deals half the "
                 + "damage), or RightThenLeft and LeftThenRight for animations that hit twice."));
@@ -48,7 +48,7 @@ internal sealed class StanceStepSettings
             Describe("Stamina cost, times the main-hand weapon's own primary attack (the off-hand weapon's in an off-hand stance).", new AcceptableValueRange<float>(0f, 5f)));
     }
 
-    /// <summary>The step as set now, with WeaponStep resolved for the main-hand weapon; null for None.</summary>
+    /// <summary>The step as set now, with WeaponStep resolved for the weapon leading the combo; null for None.</summary>
     public StanceStep Step(ItemDrop.ItemData mainHand)
     {
         string animation = Resolve(_animation.Value?.Trim(), mainHand);

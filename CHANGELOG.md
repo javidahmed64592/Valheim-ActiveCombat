@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Off-hand stances:** with an empty main hand, an off-hand weapon fights on its own: a combo of left-hand strikes, and a kick as the heavy. One stance per off-hand weapon (Off-hand knife, sword, axe or mace), each with its own combo and sprint, roll, jump and counter attacks in `[Stance.OffHand…]`.
+- **Off-hand stances:** with an empty main hand, an off-hand weapon fights on its own: its own combo, mirrored to swing from the left hand (other players see it too), and a kick as the heavy. One stance per off-hand weapon (Off-hand knife, sword, axe or mace), each with its own combo and sprint, roll, jump and counter attacks in `[Stance.OffHand…]`.
 - Unequipping your main weapon now leaves your off-hand weapon in hand and switches you into its off-hand stance, instead of unequipping it (0.6.2). Hold Ctrl to equip a weapon into your off-hand with your hands empty.
 
 ## 0.6.2

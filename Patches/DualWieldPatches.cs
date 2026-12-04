@@ -118,6 +118,20 @@ internal static class Humanoid_SetupAnimationState_DualWieldPatch
     }
 }
 
+/// <summary>
+/// An off-hand weapon with an empty main hand sits in a mirror image of the right-hand grip, and its attacks play
+/// mirrored, on every client.
+/// </summary>
+[HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.UpdateEquipmentVisuals))]
+[Feature(OffHand.Feature)]
+internal static class VisEquipment_UpdateEquipmentVisuals_DualWieldPatch
+{
+    private static void Prefix(VisEquipment __instance)
+    {
+        OffHandMirror.BeforeEquipmentVisuals(__instance);
+    }
+}
+
 /// <summary>Each hit of a stance attack uses the weapon in the hand that strikes.</summary>
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.OnAttackTrigger))]
 [HarmonyPriority(Priority.Low)]
