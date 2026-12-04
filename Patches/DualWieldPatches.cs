@@ -43,75 +43,14 @@ internal static class Humanoid_EquipItem_DualWieldPatch
     }
 }
 
-/// <summary>Unequipping the main-hand weapon unequips the off-hand weapon too.</summary>
-[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.UnequipItem))]
+/// <summary>With an empty main hand and an off-hand weapon, the weapon in hand is the fists.</summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.GetCurrentWeapon))]
 [Feature(OffHand.Feature)]
-internal static class Humanoid_UnequipItem_DualWieldPatch
+internal static class Humanoid_GetCurrentWeapon_DualWieldPatch
 {
-    private static void Prefix(Humanoid __instance, ItemDrop.ItemData item, out bool __state)
+    private static void Postfix(Humanoid __instance, ref ItemDrop.ItemData __result)
     {
-        __state = OffHand.IsMainHand(__instance, item);
-    }
-
-    private static void Postfix(Humanoid __instance, bool triggerEquipEffects, bool __state)
-    {
-        if (__state)
-        {
-            OffHand.DropLoneOffHand(__instance, triggerEquipEffects);
-        }
-    }
-}
-
-/// <summary>Sheathing empties the main hand for a while, which doesn't count as unequipping it.</summary>
-[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.HideHandItems))]
-[Feature(OffHand.Feature)]
-internal static class Humanoid_HideHandItems_DualWieldPatch
-{
-    private static void Prefix()
-    {
-        OffHand.BeginHide();
-    }
-
-    private static void Finalizer()
-    {
-        OffHand.EndHide();
-    }
-}
-
-/// <summary>Drawing weapons whose main-hand weapon can't be drawn (e.g. it broke) leaves the off-hand one sheathed.</summary>
-[HarmonyPatch(typeof(Humanoid), "ShowHandItems")]
-[Feature(OffHand.Feature)]
-internal static class Humanoid_ShowHandItems_DualWieldPatch
-{
-    private static void Postfix(Humanoid __instance)
-    {
-        OffHand.DropLoneOffHand(__instance, triggerEquipEffects: false);
-    }
-}
-
-/// <summary>An off-hand weapon saved without its main-hand weapon isn't equipped on loading.</summary>
-[HarmonyPatch(typeof(Player), "EquipInventoryItems")]
-[Feature(OffHand.Feature)]
-internal static class Player_EquipInventoryItems_DualWieldPatch
-{
-    private static void Postfix(Player __instance)
-    {
-        OffHand.DropLoneOffHand(__instance, triggerEquipEffects: false);
-    }
-}
-
-/// <summary>
-/// Before any attack, and before movesets read the weapons: never attack with an off-hand weapon from the empty
-/// right hand.
-/// </summary>
-[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
-[HarmonyPriority(Priority.High)]
-[Feature(OffHand.Feature)]
-internal static class Humanoid_StartAttack_DualWieldPatch
-{
-    private static void Prefix(Humanoid __instance)
-    {
-        OffHand.DropLoneOffHand(__instance, triggerEquipEffects: true);
+        OffHand.CurrentWeapon(__instance, ref __result);
     }
 }
 
@@ -162,14 +101,17 @@ internal static class VisEquipment_SetBackEquipped_DualWieldPatch
     }
 }
 
-/// <summary>With a weapon in each hand, the character stands and moves in a dual-weapon pose.</summary>
+/// <summary>
+/// With a weapon in each hand, or an off-hand weapon and an empty main hand, the character stands and moves in a
+/// dual-weapon pose.
+/// </summary>
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.SetupAnimationState))]
 [Feature(OffHand.Feature)]
 internal static class Humanoid_SetupAnimationState_DualWieldPatch
 {
     private static void Postfix(Humanoid __instance)
     {
-        if (OffHand.IsDualWielding(__instance))
+        if (OffHand.IsDualWielding(__instance) || OffHand.IsFistAndWeapon(__instance))
         {
             __instance.SetAnimationState(OffHand.Pose(__instance));
         }

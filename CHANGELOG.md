@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Fist stances:** an empty main hand and an off-hand weapon fight together: your right hand punches, your left strikes with the weapon, and the heavy is a kick. One stance per off-hand weapon (Fist and knife, sword, axe or mace), each with its own combo and sprint, roll, jump and counter attacks in `[Stance.FistAnd…]`. Punches train Unarmed.
+- Unequipping your main weapon now leaves your off-hand weapon in hand and switches you into its fist stance, instead of unequipping it (0.6.2). Hold Ctrl to equip a weapon into your off-hand with your hands empty.
+
 ## 0.6.2
 
 - **Fixed** an off-hand weapon fighting on its own after you unequip your main weapon: your empty right hand attacked with the off-hand weapon's moves, damage and effects. Unequipping (or losing) your main weapon now unequips your off-hand weapon too, and an off-hand weapon only ever goes back to your left hand.

@@ -18,12 +18,24 @@ internal enum DualStance
 
     /// <summary>A sword, axe or mace with an off-hand knife: the main weapon's own combo with a quick off-hand stab.</summary>
     MainGauche = 4,
+
+    /// <summary>An empty main hand and an off-hand knife: punches, slices and a stab, and a kick.</summary>
+    FistAndKnife = 5,
+
+    /// <summary>An empty main hand and an off-hand sword: punches woven with sword cuts, and a kick.</summary>
+    FistAndSword = 6,
+
+    /// <summary>An empty main hand and an off-hand axe: punches woven with chops, and a kick.</summary>
+    FistAndAxe = 7,
+
+    /// <summary>An empty main hand and an off-hand mace: punches woven with mace blows, and a kick.</summary>
+    FistAndMace = 8,
 }
 
 /// <summary>Which weapon each hit of a stance attack uses.</summary>
 internal enum StanceHands
 {
-    /// <summary>Every hit with the main-hand weapon.</summary>
+    /// <summary>Every hit with the main-hand weapon (a punch when the main hand is empty).</summary>
     Right = 0,
 
     /// <summary>Every hit with the off-hand weapon.</summary>
@@ -41,9 +53,21 @@ internal enum StanceHands
 
 internal static class DualStances
 {
-    /// <summary>The stance for the weapons in hand, or None when not dual wielding.</summary>
+    /// <summary>The stance for the weapons in hand, or None without an off-hand weapon.</summary>
     public static DualStance Of(Humanoid humanoid)
     {
+        if (OffHand.IsFistAndWeapon(humanoid))
+        {
+            WeaponClass off = WeaponClasses.DualWieldAs(humanoid.m_leftItem);
+            return off switch
+            {
+                _ when off == WeaponClass.Knives => DualStance.FistAndKnife,
+                _ when off == WeaponClass.Axes => DualStance.FistAndAxe,
+                _ when off == WeaponClass.Maces => DualStance.FistAndMace,
+                _ => DualStance.FistAndSword,
+            };
+        }
+
         if (!OffHand.IsDualWielding(humanoid))
         {
             return DualStance.None;
@@ -58,6 +82,12 @@ internal static class DualStances
             _ when IsChopper(right) && IsChopper(left) => DualStance.TwinChops,
             _ => DualStance.SwordPair,
         };
+    }
+
+    /// <summary>A stance with an empty main hand, whose right-hand hits are punches.</summary>
+    public static bool IsFist(DualStance stance)
+    {
+        return stance is DualStance.FistAndKnife or DualStance.FistAndSword or DualStance.FistAndAxe or DualStance.FistAndMace;
     }
 
     private static bool IsChopper(WeaponClass weapon)

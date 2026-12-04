@@ -304,6 +304,7 @@ internal static class Movesets
             if (parts != null && HasAnimation(player, parts.Animation))
             {
                 SetPending(player, parts, context, height);
+                _pendingBase = stance.Source?.m_shared.m_attack;
                 if (CombatConfig.ShowMovesetMessages.Value)
                 {
                     player.Message(MessageHud.MessageType.TopLeft, stance.Describe());
@@ -322,7 +323,7 @@ internal static class Movesets
             if (stance != null && HasAnimation(player, stance.Entry.Animation))
             {
                 _pending = stance.Entry;
-                _pendingBase = secondaryAttack ? stance.MainHand.m_shared.m_attack : null;
+                _pendingBase = stance.Source?.m_shared.m_attack;
                 _pendingDamage = 1f;
                 _pendingStamina = 1f;
                 if (CombatConfig.ShowMovesetMessages.Value)

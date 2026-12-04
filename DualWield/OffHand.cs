@@ -29,8 +29,8 @@ internal enum OffHandModifier
 /// with whatever is in the left hand. Spears stay main-hand only.
 /// </para>
 /// <para>
-/// An off-hand weapon needs a main-hand item: unequipping the main-hand weapon unequips the off-hand one too, rather
-/// than letting the game attack with it from the empty right hand.
+/// An off-hand weapon with an empty main hand fights in a fist stance: the right hand punches, the left strikes with
+/// the weapon, and the heavy is a kick. Unequipping the main-hand weapon leaves the off-hand one where it is.
 /// </para>
 /// </summary>
 internal static class OffHand
@@ -86,7 +86,8 @@ internal static class OffHand
 
     /// <summary>
     /// When the player equips an item from the inventory or hotbar, before any equip delay: the off-hand key marks a
-    /// one-handed weapon for the left hand, as long as the right hand holds one too. Equipping without it clears the mark.
+    /// one-handed weapon for the left hand, as long as the right hand holds one too or nothing. Equipping without it
+    /// clears the mark.
     /// </summary>
     public static void BeforeToggle(Player player, ItemDrop.ItemData item)
     {
@@ -96,7 +97,7 @@ internal static class OffHand
         }
 
         ItemDrop.ItemData right = player.m_rightItem;
-        if (Enabled && ModifierHeld() && IsEligible(right) && right != item)
+        if (Enabled && ModifierHeld() && (right == null || IsEligible(right)) && right != item)
         {
             item.m_customData[MarkKey] = "1";
         }
@@ -176,49 +177,27 @@ internal static class OffHand
         return left;
     }
 
-    /// <summary>Set while the game sheathes weapons, which empties the main hand without the weapon going away.</summary>
-    private static int _hiding;
-
-    public static void BeginHide()
+    /// <summary>An empty main hand and an off-hand weapon: the fist stances.</summary>
+    public static bool IsFistAndWeapon(Humanoid humanoid)
     {
-        _hiding++;
+        return Enabled && IsLoneOffHand(humanoid);
     }
 
-    public static void EndHide()
+    private static bool IsLoneOffHand(Humanoid humanoid)
     {
-        _hiding--;
-    }
-
-    /// <summary>The item is the main-hand item, in hand or sheathed.</summary>
-    public static bool IsMainHand(Humanoid humanoid, ItemDrop.ItemData item)
-    {
-        return item != null && (humanoid.m_rightItem == item || humanoid.m_hiddenRightItem == item);
+        return humanoid is Player && humanoid.m_rightItem == null && IsMarked(humanoid.m_leftItem) && IsEligible(humanoid.m_leftItem);
     }
 
     /// <summary>
-    /// An off-hand weapon never fights alone: with no main-hand item, in hand or sheathed, it's unequipped, so the
-    /// game can't attack with it from the empty right hand. A weapon only ever goes to the main hand when it was
-    /// equipped there. The game draws and loads the left hand first, so this runs once the main hand is settled:
-    /// after it's unequipped, after drawing, after loading, and before an attack.
+    /// After the game's GetCurrentWeapon: with an empty main hand and an off-hand weapon, the weapon in hand is the
+    /// fists, not the off-hand weapon (the game would attack with it from the empty right hand). The fist stances
+    /// strike with the off-hand weapon where their animations swing the left hand.
     /// </summary>
-    public static void DropLoneOffHand(Humanoid humanoid, bool triggerEquipEffects)
+    public static void CurrentWeapon(Humanoid humanoid, ref ItemDrop.ItemData weapon)
     {
-        if (humanoid is not Player || _hiding > 0 || humanoid.m_rightItem != null || humanoid.m_hiddenRightItem != null)
+        if (weapon != null && weapon == humanoid.m_leftItem && IsLoneOffHand(humanoid) && humanoid.m_unarmedWeapon != null)
         {
-            return;
-        }
-
-        ItemDrop.ItemData left = humanoid.m_leftItem;
-        if (IsMarked(left) && IsEligible(left))
-        {
-            humanoid.UnequipItem(left, triggerEquipEffects);
-        }
-
-        ItemDrop.ItemData hiddenLeft = humanoid.m_hiddenLeftItem;
-        if (IsMarked(hiddenLeft) && IsEligible(hiddenLeft))
-        {
-            humanoid.m_hiddenLeftItem = null;
-            humanoid.SetupVisEquipment(humanoid.m_visEquipment, isRagdoll: false);
+            weapon = humanoid.m_unarmedWeapon.m_itemData;
         }
     }
 

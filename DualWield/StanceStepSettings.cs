@@ -45,7 +45,7 @@ internal sealed class StanceStepSettings
         _damage = config.Bind(section, "Damage", damage,
             Describe("Damage, times the hitting weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
         _stamina = config.Bind(section, "Stamina", stamina,
-            Describe("Stamina cost, times the main-hand weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
+            Describe("Stamina cost, times the main-hand weapon's own primary attack (the off-hand weapon's in a fist stance).", new AcceptableValueRange<float>(0f, 5f)));
     }
 
     /// <summary>The step as set now, with WeaponStep resolved for the main-hand weapon; null for None.</summary>
