@@ -119,8 +119,7 @@ internal static class Humanoid_SetupAnimationState_DualWieldPatch
 }
 
 /// <summary>
-/// An off-hand weapon with an empty main hand sits in a mirror image of the right-hand grip, and its attacks play
-/// mirrored, on every client.
+/// An off-hand weapon with an empty main hand attacks mirrored, on every client.
 /// </summary>
 [HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.UpdateEquipmentVisuals))]
 [Feature(OffHand.Feature)]

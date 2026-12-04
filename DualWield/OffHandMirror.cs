@@ -17,9 +17,10 @@ namespace ActiveCombat.DualWield;
 /// animations swing both arms.
 /// </para>
 /// <para>
-/// While the left hand holds a one-handed weapon and the right hand nothing, the weapon sits in a mirror image of the
-/// game's right-hand grip, and during attacks <see cref="OffHandMirrorJob"/> mirrors the character's pose, blended in
-/// and out with the animator's own transitions. The game's foot placement is off while mirrored (it fights the
+/// While the left hand holds a one-handed weapon and the right hand nothing, <see cref="OffHandMirrorJob"/> mirrors the
+/// character's pose during attacks, blended in and out with the animator's own transitions. The weapon stays in the
+/// game's left-hand grip, which holds it the right way round in the mirrored swing (a mirror image of the right-hand
+/// grip held it backwards, tried 2026-12-04). The game's foot placement is off while mirrored (it fights the
 /// mirrored legs). The fists' punches and kick aren't mirrored. It reads only what every client sees (the items shown
 /// and the animator's state), so other players see it too.
 /// </para>
@@ -32,11 +33,8 @@ internal sealed class OffHandMirror : MonoBehaviour
 
     private static readonly Dictionary<int, bool> EligibleByHash = [];
 
-    private VisEquipment _vis;
     private Animator _animator;
     private CharacterAnimEvent _animEvent;
-    private Transform _leftAttach;
-    private Transform _mirroredAttach;
     private bool _lone;
     private PlayableGraph _graph;
     private AnimationScriptPlayable _playable;
@@ -47,7 +45,7 @@ internal sealed class OffHandMirror : MonoBehaviour
 
     /// <summary>
     /// Before the game draws a player's equipment: with a one-handed weapon in the left hand and nothing in the right,
-    /// the weapon goes in the mirrored grip and attacks mirror; otherwise the game's own left-hand grip.
+    /// its attacks mirror.
     /// </summary>
     public static void BeforeEquipmentVisuals(VisEquipment vis)
     {
@@ -98,49 +96,20 @@ internal sealed class OffHandMirror : MonoBehaviour
 
     private bool Init(VisEquipment vis)
     {
-        _vis = vis;
         Character character = vis.GetComponent<Character>();
         _animator = character != null ? character.m_animator : null;
-        if (_animator == null || vis.m_leftHand == null || vis.m_rightHand == null)
+        if (_animator == null)
         {
             return false;
         }
 
         _animEvent = _animator.GetComponent<CharacterAnimEvent>();
-        _leftAttach = vis.m_leftHand;
-        _mirroredAttach = MirrorAttach(vis.m_rightHand, _leftAttach.parent);
         return true;
     }
 
-    /// <summary>
-    /// A mirror image of the right-hand attach point on the left hand: position and rotation reflected across the
-    /// hand's frame, and a negative scale so the item itself is mirrored. The skeleton is symmetric, so an item there,
-    /// in a mirrored pose, sits exactly as the game holds it in the right hand. The game's own left-hand attach point
-    /// isn't this: it holds an item turned half a turn about its own axis, as a shield is held.
-    /// </summary>
-    private static Transform MirrorAttach(Transform attach, Transform otherHand)
-    {
-        Transform mirrored = new GameObject("ActiveCombat_MirroredRightHand_Attach").transform;
-        mirrored.SetParent(otherHand, worldPositionStays: false);
-        Vector3 position = attach.localPosition;
-        mirrored.localPosition = new Vector3(-position.x, position.y, position.z);
-        mirrored.localRotation = Reflect(attach.localRotation);
-        Vector3 scale = attach.localScale;
-        mirrored.localScale = new Vector3(-scale.x, scale.y, scale.z);
-        return mirrored;
-    }
-
-    /// <summary>Moves the left item to the mirrored grip or back, redrawing it on this visual update.</summary>
     private void SetLone(bool lone)
     {
-        if (lone == _lone)
-        {
-            return;
-        }
-
         _lone = lone;
-        _vis.m_leftHand = lone ? _mirroredAttach : _leftAttach;
-        _vis.m_currentLeftItemHash = -1;
     }
 
     private void Update()
@@ -216,16 +185,6 @@ internal sealed class OffHandMirror : MonoBehaviour
     {
         SetFootIkOff(false);
         DestroyGraph();
-        if (_vis != null && _lone)
-        {
-            _vis.m_leftHand = _leftAttach;
-            _vis.m_currentLeftItemHash = -1;
-        }
-
-        if (_mirroredAttach != null)
-        {
-            Destroy(_mirroredAttach.gameObject);
-        }
     }
 
     private void BuildGraph()
