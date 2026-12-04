@@ -95,8 +95,7 @@ internal static class OffHand
 
     /// <summary>
     /// When the player equips an item from the inventory or hotbar, before any equip delay: the off-hand key marks a
-    /// one-handed weapon for the left hand, as long as the right hand holds one too or nothing. Equipping without it
-    /// clears the mark.
+    /// one-handed weapon for the left hand. Equipping without it clears the mark.
     /// </summary>
     public static void BeforeToggle(Player player, ItemDrop.ItemData item)
     {
@@ -106,7 +105,7 @@ internal static class OffHand
         }
 
         ItemDrop.ItemData right = player.m_rightItem;
-        if (Enabled && ModifierHeld() && (right == null || IsEligible(right)) && right != item)
+        if (Enabled && ModifierHeld() && right != item)
         {
             item.m_customData[MarkKey] = "1";
         }
@@ -118,8 +117,9 @@ internal static class OffHand
 
     /// <summary>
     /// In place of the game's EquipItem for a marked weapon: puts it in the left hand, replacing whatever is there.
-    /// Returns false to let the game equip the item as usual. A marked weapon with a two-handed weapon, bow or tool in
-    /// the right hand loses its mark and goes to the right hand.
+    /// Returns false to let the game equip the item as usual. Anything in the right hand that can't pair with it (a
+    /// two-handed weapon, bow, tool, spear or torch) is unequipped, as the game does for a shield, so the weapon fights
+    /// in its off-hand stance.
     /// </summary>
     public static bool TryEquipLeft(Humanoid humanoid, ItemDrop.ItemData item, bool triggerEquipEffects, out bool result)
     {
@@ -135,12 +135,6 @@ internal static class OffHand
             return false;
         }
 
-        if (right != null && !IsEligible(right))
-        {
-            _ = item.m_customData.Remove(MarkKey);
-            return false;
-        }
-
         // The game's own checks before equipping anything.
         if (humanoid.IsItemEquiped(item) || !humanoid.m_inventory.ContainsItem(item) || humanoid.InAttack() || humanoid.InDodge()
             || (!humanoid.IsDead() && humanoid.IsSwimming() && !humanoid.IsOnGround())
@@ -150,6 +144,11 @@ internal static class OffHand
         }
 
         humanoid.UnequipItem(humanoid.m_leftItem, triggerEquipEffects);
+        if (right != null && !IsEligible(right))
+        {
+            humanoid.UnequipItem(right, triggerEquipEffects);
+        }
+
         humanoid.m_leftItem = item;
         VisEquipment vis = humanoid.m_visEquipment;
         if (vis != null && vis.m_isPlayer && FejdStartup.instance == null)

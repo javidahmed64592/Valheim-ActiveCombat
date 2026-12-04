@@ -30,7 +30,7 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 - No shield means no shield: your off-hand weapon blocks and parries, with its own weaker block.
 - Each stance has its own sprint, roll, jump and counter attacks (see Movesets).
 - Your off-hand weapon stays put when you change your main weapon, sheathe or log out. Sheathed, the pair crosses on your back.
-- Unequip your main weapon to fight with your off-hand weapon alone, or Ctrl-equip a weapon with your hands empty.
+- Unequip your main weapon to fight with your off-hand weapon alone, or Ctrl-equip a weapon with your hands empty or holding something it can't pair with (that comes off, as it does for a shield).
 
 ## Movesets
 
