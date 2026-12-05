@@ -118,16 +118,29 @@ internal static class Humanoid_SetupAnimationState_DualWieldPatch
     }
 }
 
-/// <summary>
-/// An off-hand weapon with an empty main hand attacks mirrored, on every client.
-/// </summary>
-[HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.UpdateEquipmentVisuals))]
+/// <summary>Every client listens for whether each player's attacks play mirrored.</summary>
+[HarmonyPatch(typeof(Player), nameof(Player.Awake))]
 [Feature(OffHand.Feature)]
-internal static class VisEquipment_UpdateEquipmentVisuals_DualWieldPatch
+internal static class Player_Awake_DualWieldPatch
 {
-    private static void Prefix(VisEquipment __instance)
+    private static void Postfix(Player __instance)
     {
-        OffHandMirror.BeforeEquipmentVisuals(__instance);
+        StanceMirror.Register(__instance);
+    }
+}
+
+/// <summary>
+/// Before an attack starts, after the movesets' prefix picked the stance attack: tells everyone whether it plays
+/// mirrored, ahead of the game's own animation trigger.
+/// </summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
+[HarmonyPriority(Priority.Low)]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_StartAttack_DualWieldPatch
+{
+    private static void Prefix(Humanoid __instance)
+    {
+        StanceMirror.BeforeStartAttack(__instance);
     }
 }
 

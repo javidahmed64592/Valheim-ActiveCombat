@@ -45,7 +45,7 @@ public static class ActiveCombatApi
     /// <exception cref="ArgumentNullException">No config file or definition given.</exception>
     /// <exception cref="ArgumentException">
     /// The name isn't valid or a class with it exists already, or <see cref="WeaponClassDefinition.DualWieldAs"/>
-    /// isn't one of Swords, Axes, Maces or Knives.
+    /// isn't one of Swords, Axes, Maces, Knives or Spears.
     /// </exception>
     public static void AddWeaponClass(ConfigFile config, WeaponClassDefinition definition)
     {
@@ -69,7 +69,7 @@ public static class ActiveCombatApi
         if (!string.IsNullOrEmpty(definition.DualWieldAs))
         {
             dualWieldAs = Array.Find(WeaponClass.OneHanded, weapon => weapon == WeaponClass.Named(definition.DualWieldAs))
-                ?? throw new ArgumentException($"{name} can't be dual wielded as '{definition.DualWieldAs}': use Swords, Axes, Maces or Knives.", nameof(definition));
+                ?? throw new ArgumentException($"{name} can't be dual wielded as '{definition.DualWieldAs}': use Swords, Axes, Maces, Knives or Spears.", nameof(definition));
         }
 
         WeaponClass added = WeaponClass.Add(name, definition.MovementModifier, dualWieldAs);

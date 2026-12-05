@@ -11,7 +11,7 @@ namespace ActiveCombat.DualWield;
 /// other way, and the body's position and rotation reflect across the character's centre line. It runs after the
 /// character's animator has finished its pose.
 /// </summary>
-internal struct OffHandMirrorJob : IAnimationJob
+internal struct StanceMirrorJob : IAnimationJob
 {
     public NativeArray<MuscleHandle> Left;
     public NativeArray<MuscleHandle> Right;
@@ -54,6 +54,6 @@ internal struct OffHandMirrorJob : IAnimationJob
         position.x *= scale;
         human.bodyLocalPosition = position;
         Quaternion rotation = human.bodyLocalRotation;
-        human.bodyLocalRotation = Quaternion.Slerp(rotation, OffHandMirror.Reflect(rotation), w);
+        human.bodyLocalRotation = Quaternion.Slerp(rotation, StanceMirror.Reflect(rotation), w);
     }
 }

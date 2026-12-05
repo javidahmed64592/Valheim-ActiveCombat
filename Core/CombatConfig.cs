@@ -155,7 +155,7 @@ internal static class CombatConfig
             new ConfigDescription("For trying movesets: shows a message naming the weapon class, context and animation of every context attack."));
 
         DualWield = config.Bind("Dual Wield", "Enabled", true,
-            new ConfigDescription("A second one-handed sword, axe, mace or knife can go in the left hand: hold the off-hand key while equipping it. The off-hand weapon blocks and parries in place of a shield. Off, the left hand holds only shields and torches, as in vanilla. (Synced with server)",
+            new ConfigDescription("A second one-handed sword, axe, mace, knife or spear can go in the left hand: hold the off-hand key while equipping it. The off-hand weapon blocks and parries in place of a shield. Off, the left hand holds only shields and torches, as in vanilla. (Synced with server)",
                 null, Synced()));
         OffHandModifier = config.Bind("Dual Wield", "OffHandKey", ActiveCombat.DualWield.OffHandModifier.Ctrl,
             "Hold while equipping a one-handed weapon (from the inventory or hotbar) to put it in the left hand: Shift, Ctrl or Alt (either side). Alt + right-click is BetterChests' Keep Item.");

@@ -12,7 +12,7 @@ Vanilla combat often means waiting: for stamina, for an animation to end, for a 
 
 ![Dual wielding](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/dual_wield.png)
 
-Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it in your left hand. You fight in a power stance picked from what's in your hands:
+Hold **Ctrl** while equipping a one-handed sword, axe, mace, knife or spear to put it in your left hand. You fight in a power stance picked from what's in your hands:
 
 | Stance | Weapons | Left click | Middle click |
 | ------ | ------- | ---------- | ------------ |
@@ -20,13 +20,17 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace or knife to put it i
 | Twin chops | Axes and maces | Alternating chops ending in double hits | Cleave with both |
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts | Cleave with both |
 | Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand slice | Leap with both blades |
-| Off-hand knife, sword, axe or mace | An empty main hand and an off-hand weapon | The weapon's own combo, swung from the left hand | Kick |
+| Spear pair | Two spears | Pokes from each hand ending in a two-spear thrust | Throw your main spear |
+| Spear and blade | A spear with an off-hand sword, axe, mace or knife | Pokes woven with the off-hand weapon's own strike | Throw your spear |
+| Blade and spear | A sword, axe, mace or knife with an off-hand spear | Your main weapon's combo with an off-hand poke | Your main weapon's own |
+| Off-hand knife, sword, axe, mace or spear | An empty main hand and an off-hand weapon | The weapon's own combo, swung from the left hand | Kick |
 
 | Twin blades | Twin chops | Sword pair | Main-gauche |
 | :---: | :---: | :---: | :---: |
 | ![Twin blades](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_twin_blades.png) | ![Twin chops](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_twin_chops.png) | ![Sword pair](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_sword_pair.png) | ![Main-gauche](https://github.com/javidahmed64592/Valheim-ActiveCombat/raw/main/images/stance_main_gauche.png) |
 
 - Each hit uses the weapon that strikes it, for its damage, effects, skill experience and durability.
+- The game has no left-handed swings or pokes, so off-hand strikes that need one play the right-hand animation mirrored (each stance attack's `Mirror` setting). Other players see it too.
 - No shield means no shield: your off-hand weapon blocks and parries, with its own weaker block.
 - Each stance has its own sprint, roll, jump and counter attacks (see Movesets).
 - Your off-hand weapon stays put when you change your main weapon, sheathe or log out. Sheathed, the pair crosses on your back.

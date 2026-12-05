@@ -30,6 +30,18 @@ internal enum DualStance
 
     /// <summary>An empty main hand and an off-hand mace: the mace's own combo, mirrored, and a kick.</summary>
     OffHandMace = 8,
+
+    /// <summary>Two spears: alternating pokes, a two-spear thrust, and the main spear thrown as the heavy.</summary>
+    SpearPair = 9,
+
+    /// <summary>A spear with an off-hand sword, axe, mace or knife: pokes woven with the off-hand weapon's own strikes.</summary>
+    SpearAndBlade = 10,
+
+    /// <summary>A sword, axe, mace or knife with an off-hand spear: the main weapon's own combo with a left-hand poke.</summary>
+    BladeAndSpear = 11,
+
+    /// <summary>An empty main hand and an off-hand spear: mirrored pokes, and a kick.</summary>
+    OffHandSpear = 12,
 }
 
 /// <summary>Which weapon each hit of a stance attack uses.</summary>
@@ -61,6 +73,7 @@ internal static class DualStances
             WeaponClass off = WeaponClasses.DualWieldAs(humanoid.m_leftItem);
             return off switch
             {
+                _ when off == WeaponClass.Spears => DualStance.OffHandSpear,
                 _ when off == WeaponClass.Knives => DualStance.OffHandKnife,
                 _ when off == WeaponClass.Axes => DualStance.OffHandAxe,
                 _ when off == WeaponClass.Maces => DualStance.OffHandMace,
@@ -77,6 +90,9 @@ internal static class DualStances
         WeaponClass left = WeaponClasses.DualWieldAs(humanoid.m_leftItem);
         return right switch
         {
+            _ when right == WeaponClass.Spears && left == WeaponClass.Spears => DualStance.SpearPair,
+            _ when right == WeaponClass.Spears => DualStance.SpearAndBlade,
+            _ when left == WeaponClass.Spears => DualStance.BladeAndSpear,
             _ when right == WeaponClass.Knives => DualStance.TwinBlades,
             _ when left == WeaponClass.Knives => DualStance.MainGauche,
             _ when IsChopper(right) && IsChopper(left) => DualStance.TwinChops,
@@ -87,7 +103,8 @@ internal static class DualStances
     /// <summary>A stance with an empty main hand: the off-hand weapon fights, and a right-hand hit would be a punch.</summary>
     public static bool IsOffHandOnly(DualStance stance)
     {
-        return stance is DualStance.OffHandKnife or DualStance.OffHandSword or DualStance.OffHandAxe or DualStance.OffHandMace;
+        return stance is DualStance.OffHandKnife or DualStance.OffHandSword or DualStance.OffHandAxe or DualStance.OffHandMace
+            or DualStance.OffHandSpear;
     }
 
     private static bool IsChopper(WeaponClass weapon)

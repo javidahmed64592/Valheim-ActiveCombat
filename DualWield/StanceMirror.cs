@@ -1,0 +1,310 @@
+using System;
+using System.Collections.Generic;
+
+using Unity.Collections;
+
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Experimental.Animations;
+using UnityEngine.Playables;
+
+namespace ActiveCombat.DualWield;
+
+/// <summary>
+/// <para>
+/// Stance attacks set to Mirror play their animation mirrored, left to right, so a right-hand swing comes from the
+/// left hand. The game has almost no left-handed attacks of its own: even its dual-weapon animations swing both arms,
+/// and nothing pokes with the left hand. The off-hand stances play the off-hand weapon's own combo this way, and a
+/// spear in the left hand pokes mirrored.
+/// </para>
+/// <para>
+/// The attacking player tells everyone, the local client included, whether their next attack is mirrored, just
+/// before its animation starts (<see cref="BeforeStartAttack"/>); the RPC arrives ahead of the game's own animation
+/// trigger. Each client then mirrors that attack's animation state with <see cref="StanceMirrorJob"/>, blended in
+/// and out with the animator's own transitions, so two pokes in a row, one mirrored and one not, each keep their own.
+/// The game's foot placement is off while mirrored (it fights the mirrored legs). The weapon stays in the game's
+/// left-hand grip, which holds it the right way round in a mirrored swing.
+/// </para>
+/// </summary>
+internal sealed class StanceMirror : MonoBehaviour
+{
+    private const string Rpc = "ActiveCombat_MirrorAttack";
+
+    private Animator _animator;
+    private CharacterAnimEvent _animEvent;
+    private PlayableGraph _graph;
+    private AnimationScriptPlayable _playable;
+    private StanceMirrorJob _job;
+    private float _weight;
+    private bool _footIkOff;
+    private bool _footIkBefore;
+
+    /// <summary>Whether the player's next attack is mirrored, as last told.</summary>
+    private bool _flag;
+
+    /// <summary>Whether the attack state now playing, and the one being blended into, are mirrored.</summary>
+    private bool _currentFlag;
+    private bool _nextFlag;
+    private bool _inTransition;
+    private int _currentHash;
+    private float _currentTime;
+    private int _nextHash;
+    private float _nextTime;
+
+    /// <summary>What the local player last told everyone, so the RPC only goes out when it changes.</summary>
+    private static bool _sent;
+
+    /// <summary>When a player spawns, on every client: listens for whether their attacks are mirrored.</summary>
+    public static void Register(Player player)
+    {
+        ZNetView view = player.m_nview;
+        if (view == null || !view.IsValid())
+        {
+            return;
+        }
+
+        view.Register<bool>(Rpc, (_, mirrored) => SetFlag(player, mirrored));
+        if (player == Player.m_localPlayer || view.IsOwner())
+        {
+            _sent = false;
+        }
+    }
+
+    /// <summary>
+    /// Before the local player's attack starts, after the stance attack is chosen: tells everyone whether it plays
+    /// mirrored.
+    /// </summary>
+    public static void BeforeStartAttack(Humanoid humanoid)
+    {
+        if (humanoid is not Player player || player != Player.m_localPlayer)
+        {
+            return;
+        }
+
+        bool mirrored = Stances.StartingMirrored();
+        SetFlag(player, mirrored);
+        if (mirrored != _sent && player.m_nview != null && player.m_nview.IsValid())
+        {
+            player.m_nview.InvokeRPC(ZNetView.Everybody, Rpc, mirrored);
+            _sent = mirrored;
+        }
+    }
+
+    private static void SetFlag(Player player, bool mirrored)
+    {
+        if (player == null)
+        {
+            return;
+        }
+
+        StanceMirror mirror = player.GetComponent<StanceMirror>();
+        if (mirror == null)
+        {
+            if (!mirrored)
+            {
+                return;
+            }
+
+            mirror = player.gameObject.AddComponent<StanceMirror>();
+            if (!mirror.Init(player))
+            {
+                Destroy(mirror);
+                return;
+            }
+        }
+
+        mirror._flag = mirrored;
+    }
+
+    private bool Init(Player player)
+    {
+        _animator = player.m_animator;
+        if (_animator == null)
+        {
+            return false;
+        }
+
+        _animEvent = _animator.GetComponent<CharacterAnimEvent>();
+        return true;
+    }
+
+    private void Update()
+    {
+        float weight = MirrorWeight();
+        if (weight > 0f && !_graph.IsValid())
+        {
+            BuildGraph();
+        }
+
+        if (_graph.IsValid() && weight != _weight)
+        {
+            _job.Weight = weight;
+            _playable.SetJobData(_job);
+        }
+
+        _weight = weight;
+        SetFootIkOff(weight > 0f);
+        if (weight <= 0f && _graph.IsValid() && !_flag && !_currentFlag && !_nextFlag)
+        {
+            DestroyGraph();
+        }
+    }
+
+    /// <summary>
+    /// How far mirrored the pose is: fully in a mirrored attack, none outside one, and in between as the animator
+    /// blends into or out of one. Each attack state takes the flag as it was when the state began, a blend into it or
+    /// a jump straight to it, so an attack chained into the same animation gets its own.
+    /// </summary>
+    private float MirrorWeight()
+    {
+        if (_animator == null || !_animator.isActiveAndEnabled)
+        {
+            return 0f;
+        }
+
+        AnimatorStateInfo current = _animator.GetCurrentAnimatorStateInfo(0);
+        bool inTransition = _animator.IsInTransition(0);
+        if (inTransition)
+        {
+            AnimatorStateInfo next = _animator.GetNextAnimatorStateInfo(0);
+            if (!_inTransition || next.fullPathHash != _nextHash || next.normalizedTime < _nextTime - 0.01f)
+            {
+                _nextFlag = _flag;
+            }
+
+            _nextHash = next.fullPathHash;
+            _nextTime = next.normalizedTime;
+        }
+        else if (_inTransition)
+        {
+            _currentFlag = _nextFlag;
+        }
+        else if (current.fullPathHash != _currentHash || current.normalizedTime < _currentTime - 0.01f)
+        {
+            _currentFlag = _flag;
+        }
+
+        _inTransition = inTransition;
+        _currentHash = current.fullPathHash;
+        _currentTime = current.normalizedTime;
+        if (!inTransition)
+        {
+            _nextHash = 0;
+            return IsMirrored(current, _currentFlag) ? 1f : 0f;
+        }
+
+        float blend = Mathf.Clamp01(_animator.GetAnimatorTransitionInfo(0).normalizedTime);
+        AnimatorStateInfo into = _animator.GetNextAnimatorStateInfo(0);
+        return (IsMirrored(current, _currentFlag) ? 1f - blend : 0f) + (IsMirrored(into, _nextFlag) ? blend : 0f);
+    }
+
+    private static bool IsMirrored(AnimatorStateInfo state, bool flag)
+    {
+        return flag && state.tagHash == Humanoid.s_animatorTagAttack;
+    }
+
+    private void SetFootIkOff(bool off)
+    {
+        if (off == _footIkOff || _animEvent == null)
+        {
+            return;
+        }
+
+        if (off)
+        {
+            _footIkBefore = _animEvent.m_footIK;
+            _animEvent.m_footIK = false;
+        }
+        else
+        {
+            _animEvent.m_footIK = _footIkBefore;
+        }
+
+        _footIkOff = off;
+    }
+
+    private void OnDestroy()
+    {
+        SetFootIkOff(false);
+        DestroyGraph();
+    }
+
+    private void BuildGraph()
+    {
+        _job = CreateJob();
+        _graph = PlayableGraph.Create("ActiveCombat.StanceMirror");
+        _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+        _playable = AnimationScriptPlayable.Create(_graph, _job);
+        AnimationPlayableOutput output = AnimationPlayableOutput.Create(_graph, "StanceMirror", _animator);
+        output.SetAnimationStreamSource(AnimationStreamSource.PreviousInputs);
+        output.SetSortingOrder(1000);
+        output.SetSourcePlayable(_playable);
+        _graph.Play();
+    }
+
+    private void DestroyGraph()
+    {
+        if (_graph.IsValid())
+        {
+            _graph.Destroy();
+        }
+
+        if (_job.Left.IsCreated)
+        {
+            _job.Left.Dispose();
+            _job.Right.Dispose();
+            _job.Negate.Dispose();
+        }
+
+        _job = default;
+        _weight = 0f;
+    }
+
+    /// <summary>
+    /// Pairs each left muscle with its right one and picks the centre-line muscles that lean or turn sideways, by the
+    /// muscles' names, e.g. "Left Arm Down-Up" with "Right Arm Down-Up", and "Spine Twist Left-Right" negated.
+    /// </summary>
+    private static StanceMirrorJob CreateJob()
+    {
+        MuscleHandle[] all = new MuscleHandle[MuscleHandle.muscleHandleCount];
+        MuscleHandle.GetMuscleHandles(all);
+        Dictionary<string, MuscleHandle> byName = [];
+        foreach (MuscleHandle muscle in all)
+        {
+            byName[muscle.name] = muscle;
+        }
+
+        List<MuscleHandle> left = [];
+        List<MuscleHandle> right = [];
+        List<MuscleHandle> negate = [];
+        foreach (MuscleHandle muscle in all)
+        {
+            string name = muscle.name;
+            if (name.StartsWith("Left", StringComparison.Ordinal))
+            {
+                if (byName.TryGetValue("Right" + name.Substring(4), out MuscleHandle other))
+                {
+                    left.Add(muscle);
+                    right.Add(other);
+                }
+            }
+            else if (!name.StartsWith("Right", StringComparison.Ordinal) && name.IndexOf("Left-Right", StringComparison.Ordinal) >= 0)
+            {
+                negate.Add(muscle);
+            }
+        }
+
+        return new StanceMirrorJob
+        {
+            Left = new NativeArray<MuscleHandle>(left.ToArray(), Allocator.Persistent),
+            Right = new NativeArray<MuscleHandle>(right.ToArray(), Allocator.Persistent),
+            Negate = new NativeArray<MuscleHandle>(negate.ToArray(), Allocator.Persistent),
+        };
+    }
+
+    /// <summary>A rotation reflected across its frame's YZ plane (left becomes right).</summary>
+    public static Quaternion Reflect(Quaternion rotation)
+    {
+        return new Quaternion(rotation.x, -rotation.y, -rotation.z, rotation.w);
+    }
+}

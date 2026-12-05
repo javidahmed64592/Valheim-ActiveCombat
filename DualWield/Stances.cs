@@ -14,6 +14,7 @@ namespace ActiveCombat.DualWield;
 /// Power stances: with a weapon in each hand, the primary attack becomes the stance's combo and the secondary attack
 /// its heavy, both made from the game's own dual-weapon animations. With an empty main hand and an off-hand weapon,
 /// an off-hand stance: the weapon's own one-handed combo, mirrored to swing from the left hand, and the kick as heavy.
+/// The game has no left-hand spear poke, so a spear in the left hand pokes mirrored.
 /// Each hit uses the weapon in the hand that strikes, for its damage, skill experience, durability and effects; a hit
 /// with both hands strikes once with each weapon at half the damage. The combo's last step gets the weapon's finisher bonus, as a vanilla combo does.
 /// </para>
@@ -26,12 +27,12 @@ internal static class Stances
 {
     private const int MaxSteps = 4;
 
-    /// <summary>One stance's starting combo and heavy: animation, hands, damage and stamina per step.</summary>
-    private sealed class Defaults((string Animation, StanceHands Hands, float Damage, float Stamina)[] steps,
-        (string Animation, StanceHands Hands, float Damage, float Stamina) heavy)
+    /// <summary>One stance's starting combo and heavy: animation, hands, damage, stamina and mirroring per step.</summary>
+    private sealed class Defaults((string Animation, StanceHands Hands, float Damage, float Stamina, bool Mirror)[] steps,
+        (string Animation, StanceHands Hands, float Damage, float Stamina, bool Mirror) heavy)
     {
-        public readonly (string Animation, StanceHands Hands, float Damage, float Stamina)[] Steps = steps;
-        public readonly (string Animation, StanceHands Hands, float Damage, float Stamina) Heavy = heavy;
+        public readonly (string Animation, StanceHands Hands, float Damage, float Stamina, bool Mirror)[] Steps = steps;
+        public readonly (string Animation, StanceHands Hands, float Damage, float Stamina, bool Mirror) Heavy = heavy;
     }
 
     /// <summary>
@@ -42,46 +43,68 @@ internal static class Stances
     {
         [DualStance.TwinBlades] = new(
         [
-            ("dual_knives0", StanceHands.Right, 1f, 1f),
-            ("dual_knives1", StanceHands.Left, 1f, 1f),
-            ("dual_knives2", StanceHands.Both, 1f, 1.2f),
-        ], ("dual_knives_secondary", StanceHands.Both, 2f, 2f)),
+            ("dual_knives0", StanceHands.Right, 1f, 1f, false),
+            ("dual_knives1", StanceHands.Left, 1f, 1f, false),
+            ("dual_knives2", StanceHands.Both, 1f, 1.2f, false),
+        ], ("dual_knives_secondary", StanceHands.Both, 2f, 2f, false)),
         [DualStance.TwinChops] = new(
         [
-            ("dualaxes0", StanceHands.Left, 1f, 1f),
-            ("dualaxes1", StanceHands.Left, 1f, 1f),
-            ("dualaxes2", StanceHands.LeftThenRight, 0.75f, 1.2f),
-            ("dualaxes3", StanceHands.RightThenLeft, 0.6f, 1.4f),
-        ], ("dualaxes_secondary", StanceHands.Both, 2f, 2f)),
+            ("dualaxes0", StanceHands.Left, 1f, 1f, false),
+            ("dualaxes1", StanceHands.Left, 1f, 1f, false),
+            ("dualaxes2", StanceHands.LeftThenRight, 0.75f, 1.2f, false),
+            ("dualaxes3", StanceHands.RightThenLeft, 0.6f, 1.4f, false),
+        ], ("dualaxes_secondary", StanceHands.Both, 2f, 2f, false)),
         [DualStance.SwordPair] = new(
         [
-            ("swing_longsword0", StanceHands.Right, 1f, 1f),
-            ("dualaxes1", StanceHands.Left, 1f, 1f),
-            ("dualaxes2", StanceHands.LeftThenRight, 0.6f, 1.4f),
-        ], ("dualaxes_secondary", StanceHands.Both, 2f, 2f)),
+            ("swing_longsword0", StanceHands.Right, 1f, 1f, false),
+            ("dualaxes1", StanceHands.Left, 1f, 1f, false),
+            ("dualaxes2", StanceHands.LeftThenRight, 0.6f, 1.4f, false),
+        ], ("dualaxes_secondary", StanceHands.Both, 2f, 2f, false)),
         [DualStance.MainGauche] = new(
         [
-            ("WeaponStep1", StanceHands.Right, 1f, 1f),
-            ("dual_knives1", StanceHands.Left, 1f, 1f),
-            ("WeaponStep3", StanceHands.Right, 1f, 1f),
-        ], ("dual_knives_secondary", StanceHands.Both, 2f, 2f)),
+            ("WeaponStep1", StanceHands.Right, 1f, 1f, false),
+            ("dual_knives1", StanceHands.Left, 1f, 1f, false),
+            ("WeaponStep3", StanceHands.Right, 1f, 1f, false),
+        ], ("dual_knives_secondary", StanceHands.Both, 2f, 2f, false)),
 
-        // Off-hand stances: the off-hand weapon's own combo, played mirrored (see OffHandMirror). No heavy of their
+        // Off-hand stances: the off-hand weapon's own combo, played mirrored (see StanceMirror). No heavy of their
         // own, so the fists' kick plays.
         [DualStance.OffHandKnife] = OffHandCombo(),
         [DualStance.OffHandSword] = OffHandCombo(),
         [DualStance.OffHandAxe] = OffHandCombo(),
         [DualStance.OffHandMace] = OffHandCombo(),
+        [DualStance.OffHandSpear] = OffHandCombo(),
+
+        // Spear stances: the game has no left-hand poke, so the left spear pokes mirrored. No heavy of their own, so the
+        // main-hand weapon's own secondary plays: a spear is thrown.
+        [DualStance.SpearPair] = new(
+        [
+            ("WeaponStep1", StanceHands.Right, 1f, 1f, false),
+            ("WeaponStep1", StanceHands.Left, 1f, 1f, true),
+            ("atgeir_attack0", StanceHands.Both, 1f, 1.2f, false),
+        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f, false)),
+        [DualStance.SpearAndBlade] = new(
+        [
+            ("WeaponStep1", StanceHands.Right, 1f, 1f, false),
+            ("OffHandStep1", StanceHands.Left, 1f, 1f, true),
+            ("WeaponStep1", StanceHands.Right, 1f, 1f, false),
+        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f, false)),
+        [DualStance.BladeAndSpear] = new(
+        [
+            ("WeaponStep1", StanceHands.Right, 1f, 1f, false),
+            ("OffHandStep1", StanceHands.Left, 1f, 1f, true),
+            ("WeaponStep3", StanceHands.Right, 1f, 1f, false),
+        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f, false)),
     };
 
     private static Defaults OffHandCombo()
     {
         return new(
         [
-            ("WeaponStep1", StanceHands.Left, 1f, 1f),
-            ("WeaponStep2", StanceHands.Left, 1f, 1f),
-            ("WeaponStep3", StanceHands.Left, 1f, 1f),
-        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f));
+            ("WeaponStep1", StanceHands.Left, 1f, 1f, true),
+            ("WeaponStep2", StanceHands.Left, 1f, 1f, true),
+            ("WeaponStep3", StanceHands.Left, 1f, 1f, true),
+        ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f, false));
     }
 
     private static readonly AttackContext[] Contexts =
@@ -127,31 +150,61 @@ internal static class Stances
         // Off-hand stances: the weapon's own one-handed animations, played mirrored.
         [DualStance.OffHandKnife] =
         [
-            (new("knife_stab2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f }, StanceHands.Left),
-            (new("knife_stab0") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.3f }, StanceHands.Left),
-            (new("knife_secondary") { Damage = 1f, Stamina = 1.2f }, StanceHands.Left),
-            (new("knife_stab2") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
+            (new("knife_stab2") { Damage = 1f, Stamina = 1f, Range = 1.2f, Windup = 1.25f, Speed = 1.25f, Mirror = true }, StanceHands.Left),
+            (new("knife_stab0") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.3f, Mirror = true }, StanceHands.Left),
+            (new("knife_secondary") { Damage = 1f, Stamina = 1.2f, Mirror = true }, StanceHands.Left),
+            (new("knife_stab2") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
         ],
         [DualStance.OffHandSword] =
         [
-            (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
-            (new("swing_longsword1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f }, StanceHands.Left),
-            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Left),
-            (new("swing_longsword1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
+            (new("swing_longsword1") { Damage = 1f, Stamina = 1.1f, Range = 1.2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
+            (new("swing_longsword1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f, Mirror = true }, StanceHands.Left),
+            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Mirror = true }, StanceHands.Left),
+            (new("swing_longsword1") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
         ],
         [DualStance.OffHandAxe] =
         [
-            (new("swing_axe0") { Damage = 1f, Stamina = 1.2f, Windup = 1.2f }, StanceHands.Left),
-            (new("swing_axe1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f }, StanceHands.Left),
-            (new("axe_secondary") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Left),
-            (new("swing_axe2") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
+            (new("swing_axe0") { Damage = 1f, Stamina = 1.2f, Windup = 1.2f, Mirror = true }, StanceHands.Left),
+            (new("swing_axe1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f, Mirror = true }, StanceHands.Left),
+            (new("axe_secondary") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Mirror = true }, StanceHands.Left),
+            (new("swing_axe2") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
         ],
         [DualStance.OffHandMace] =
         [
-            (new("swing_longsword1") { Damage = 1f, Stamina = 1.2f, Windup = 1.2f }, StanceHands.Left),
-            (new("swing_longsword1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f }, StanceHands.Left),
-            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical }, StanceHands.Left),
-            (new("swing_longsword2") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Left),
+            (new("swing_longsword1") { Damage = 1f, Stamina = 1.2f, Windup = 1.2f, Mirror = true }, StanceHands.Left),
+            (new("swing_longsword1") { Damage = 0.9f, Stamina = 0.8f, Speed = 1.25f, Mirror = true }, StanceHands.Left),
+            (new("swing_longsword2") { Damage = 1f, Stamina = 1.2f, Type = MovesetAttackType.Vertical, Mirror = true }, StanceHands.Left),
+            (new("swing_longsword2") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
+        ],
+        [DualStance.OffHandSpear] =
+        [
+            (new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f, Mirror = true }, StanceHands.Left),
+            (new("spear_poke") { Damage = 0.9f, Stamina = 0.9f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
+            (new("spear_poke") { Damage = 1f, Stamina = 1f, Mirror = true }, StanceHands.Left),
+            (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
+        ],
+
+        // Spear stances: pokes from the hand with the spear, and a two-weapon thrust in the air.
+        [DualStance.SpearPair] =
+        [
+            (new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f }, StanceHands.Right),
+            (new("spear_poke") { Damage = 0.9f, Stamina = 0.9f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
+            (new("atgeir_attack0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
+            (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
+        ],
+        [DualStance.SpearAndBlade] =
+        [
+            (new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f }, StanceHands.Right),
+            (new("spear_poke") { Damage = 0.9f, Stamina = 0.9f, Speed = 1.2f }, StanceHands.Right),
+            (new("atgeir_attack0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
+            (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
+        ],
+        [DualStance.BladeAndSpear] =
+        [
+            (new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f, Mirror = true }, StanceHands.Left),
+            (new("spear_poke") { Damage = 0.9f, Stamina = 0.9f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
+            (new("atgeir_attack0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
+            (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
         ],
     };
 
@@ -175,17 +228,17 @@ internal static class Stances
             StanceStepSettings[] steps = new StanceStepSettings[MaxSteps];
             for (int i = 0; i < MaxSteps; i++)
             {
-                (string animation, StanceHands hands, float damage, float stamina) = i < stance.Value.Steps.Length
+                (string animation, StanceHands hands, float damage, float stamina, bool mirror) = i < stance.Value.Steps.Length
                     ? stance.Value.Steps[i]
-                    : (StanceStepSettings.None, StanceHands.Right, 1f, 1f);
+                    : (StanceStepSettings.None, StanceHands.Right, 1f, 1f, false);
                 steps[i] = new StanceStepSettings(config, $"Stance.{stance.Key}.Step{i + 1}",
-                    $"{stance.Key} combo's step {i + 1}", animation, hands, damage, stamina);
+                    $"{stance.Key} combo's step {i + 1}", animation, hands, damage, stamina, mirror);
             }
 
             Combos[stance.Key] = steps;
-            (string heavy, StanceHands heavyHands, float heavyDamage, float heavyStamina) = stance.Value.Heavy;
+            (string heavy, StanceHands heavyHands, float heavyDamage, float heavyStamina, bool heavyMirror) = stance.Value.Heavy;
             Heavies[stance.Key] = new StanceStepSettings(config, $"Stance.{stance.Key}.Heavy", $"{stance.Key} heavy attack",
-                heavy, heavyHands, heavyDamage, heavyStamina);
+                heavy, heavyHands, heavyDamage, heavyStamina, heavyMirror);
 
             for (int i = 0; i < Contexts.Length; i++)
             {
@@ -215,7 +268,7 @@ internal static class Stances
         ItemDrop.ItemData source = DualStances.IsOffHandOnly(stance) ? player.m_leftItem : mainHand;
         if (secondary)
         {
-            StanceStep heavy = Heavies[stance].Step(mainHand);
+            StanceStep heavy = Heavies[stance].Step(mainHand, player.m_leftItem);
             _starting = heavy == null ? null : new StanceAttack(stance, heavy, -1, 0, mainHand, "heavy");
             return _starting;
         }
@@ -224,7 +277,7 @@ internal static class Stances
         List<StanceStep> combo = [];
         foreach (StanceStepSettings step in settings)
         {
-            StanceStep resolved = step.Step(source);
+            StanceStep resolved = step.Step(source, player.m_leftItem);
             if (resolved == null)
             {
                 break;
@@ -279,6 +332,12 @@ internal static class Stances
     private static ItemDrop.ItemData MainHand(Humanoid humanoid, DualStance stance)
     {
         return DualStances.IsOffHandOnly(stance) ? humanoid.m_unarmedWeapon?.m_itemData : humanoid.m_rightItem;
+    }
+
+    /// <summary>Whether the stance attack about to start plays its animation mirrored.</summary>
+    public static bool StartingMirrored()
+    {
+        return _starting?.Entry is { Animation: not null, Mirror: true };
     }
 
     /// <summary>The stance attack about to start won't, e.g. its animation is missing.</summary>

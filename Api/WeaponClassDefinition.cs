@@ -30,7 +30,7 @@ public sealed class WeaponClassDefinition(string name)
     /// <summary>
     /// <para>
     /// For one-handed weapons that can go in the off-hand: the built-in class they fight as when dual wielded,
-    /// Swords, Axes, Maces or Knives. That class picks the stance of each pair, the idle pose, and where the off-hand
+    /// Swords, Axes, Maces, Knives or Spears. That class picks the stance of each pair, the idle pose, and where the off-hand
     /// weapon is sheathed (knives at the hip, the rest across the back). Null keeps the class main-hand only.
     /// </para>
     /// <para>

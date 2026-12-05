@@ -44,6 +44,12 @@ public sealed class MovesetEntry(string animation)
     /// <summary>How fast the swing and recovery play.</summary>
     public float Speed { get; set; } = 1f;
 
+    /// <summary>
+    /// Plays the animation mirrored, left to right, so a right-hand swing comes from the left hand. Dual-wield stance
+    /// attacks only.
+    /// </summary>
+    public bool Mirror { get; set; }
+
     /// <summary>Turns the clone of the weapon's primary attack into this one.</summary>
     internal void ApplyTo(Attack attack, float damage, float stamina)
     {
