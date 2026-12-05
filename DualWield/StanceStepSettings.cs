@@ -71,7 +71,12 @@ internal sealed class StanceStepSettings
             }, _hands.Value);
     }
 
-    private static string Resolve(string animation, ItemDrop.ItemData lead, ItemDrop.ItemData offHand)
+    /// <summary>
+    /// An animation with WeaponStep resolved for the weapon leading the attack and OffHandStep for the off-hand weapon:
+    /// that step of the weapon's own combo, its last step for a later one, or its only attack for a weapon without a
+    /// combo (a spear's poke). Null for None.
+    /// </summary>
+    internal static string Resolve(string animation, ItemDrop.ItemData lead, ItemDrop.ItemData offHand)
     {
         if (string.IsNullOrEmpty(animation) || animation == None)
         {

@@ -41,7 +41,11 @@ internal sealed class MovesetSettings
 
         _animation = config.Bind(section, "Animation", defaults?.Animation ?? MovesetAnimations.Weapon,
             Describe($"The animation of the {attack}; activecombat_anim lists them. Weapon plays the weapon's own attack "
-                + "instead, and the rest of this section is ignored."));
+                + "instead, and the rest of this section is ignored."
+                + (hands.HasValue
+                    ? " WeaponStep1 to 3 play the main-hand weapon's own combo steps (the off-hand weapon's in an off-hand "
+                        + "stance), OffHandStep1 to 3 the off-hand weapon's."
+                    : "")));
         if (hands.HasValue)
         {
             _hands = config.Bind(section, "Hands", hands.Value,
