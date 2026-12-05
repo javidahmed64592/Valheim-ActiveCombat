@@ -82,6 +82,23 @@ internal sealed class StanceMirror : MonoBehaviour
         {
             _sent = false;
         }
+
+        // The mirror joins the animator now, while the player spawns: joining or leaving a playing animator shows
+        // its default pose (arms out, hips at the feet) for a frame, which mid-combo looked like sinking into the
+        // ground. It stays for the player's life, doing nothing between mirrored attacks.
+        _ = Attach(player);
+    }
+
+    private static StanceMirror Attach(Player player)
+    {
+        StanceMirror mirror = player.gameObject.AddComponent<StanceMirror>();
+        if (!mirror.Init(player))
+        {
+            Destroy(mirror);
+            return null;
+        }
+
+        return mirror;
     }
 
     /// <summary>After the local player's attack starts: tells everyone whether it plays mirrored.</summary>
@@ -116,10 +133,9 @@ internal sealed class StanceMirror : MonoBehaviour
                 return;
             }
 
-            mirror = player.gameObject.AddComponent<StanceMirror>();
-            if (!mirror.Init(player))
+            mirror = Attach(player);
+            if (mirror == null)
             {
-                Destroy(mirror);
                 return;
             }
         }
@@ -163,11 +179,12 @@ internal sealed class StanceMirror : MonoBehaviour
 
     private void Update()
     {
-        float weight = MirrorWeight();
-        if (weight > 0f && !_graph.IsValid())
+        if (!_graph.IsValid() && _animator != null && _animator.isActiveAndEnabled && _animator.avatar != null)
         {
             BuildGraph();
         }
+
+        float weight = MirrorWeight();
 
         if (_graph.IsValid() && weight != _weight)
         {
@@ -177,10 +194,6 @@ internal sealed class StanceMirror : MonoBehaviour
 
         _weight = weight;
         SetFootIkOff(weight > 0f);
-        if (weight <= 0f && _graph.IsValid() && !_flag && !_currentFlag && !_nextFlag)
-        {
-            DestroyGraph();
-        }
     }
 
     /// <summary>
