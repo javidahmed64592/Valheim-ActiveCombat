@@ -1,7 +1,7 @@
 {
   "name": "ActiveCombat",
   "description": "More active combat that stays just as dangerous: attacks that change with how you move, dual wielding with power stances, stamina that keeps flowing, and skills that grow the harder you fight.",
-  "version_number": "0.6.2",
+  "version_number": "0.7.0",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360",
     "ValheimModding-Jotunn-2.30.3"
