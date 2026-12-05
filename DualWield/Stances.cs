@@ -364,6 +364,43 @@ internal static class Stances
         state?.Restore();
     }
 
+    /// <summary>
+    /// Which hands swing the next hit of the stance attack in progress: false for both when it isn't one.
+    /// </summary>
+    public static void NextHitHands(Humanoid humanoid, out bool left, out bool right)
+    {
+        left = false;
+        right = false;
+        StanceAttack stance = _current;
+        if (stance == null || stance.Attack == null || stance.Attack != humanoid.m_currentAttack || !CombatConfig.DualWield.Value)
+        {
+            return;
+        }
+
+        int hit = stance.Hits;
+        switch (stance.Hands)
+        {
+            case StanceHands.Left:
+                left = true;
+                break;
+            case StanceHands.Both:
+                left = true;
+                right = true;
+                break;
+            case StanceHands.RightThenLeft:
+                left = hit > 0;
+                right = hit == 0;
+                break;
+            case StanceHands.LeftThenRight:
+                left = hit == 0;
+                right = hit > 0;
+                break;
+            default:
+                right = true;
+                break;
+        }
+    }
+
     /// <summary>A stance attack: which step of which stance, the hands it hits with, and its hits so far.</summary>
     internal sealed class StanceAttack(DualStance stance, StanceStep step, int index, int combo, ItemDrop.ItemData source, string label)
     {

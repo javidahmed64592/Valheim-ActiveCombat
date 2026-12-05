@@ -13,6 +13,7 @@ internal static class CombatConfig
     public static ConfigEntry<bool> SlidePastCharacters;
     public static ConfigEntry<bool> WeightClasses;
     public static ConfigEntry<bool> AttackOutOfRoll;
+    public static ConfigEntry<bool> WeaponContact;
     public static ConfigEntry<float> RollAttackDelay;
 
     public static ConfigEntry<bool> MovesetsEnabled;
@@ -108,6 +109,9 @@ internal static class CombatConfig
             new ConfigDescription("How long after a roll's tumble ends you must wait to attack, in seconds, at Dodge skill 0. It shrinks with your skill and is gone at 100, so you can attack as soon as you're back on your feet. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 0.5f), Synced()));
 
+        WeaponContact = config.Bind("Hits", "WeaponContact", true,
+            new ConfigDescription("A melee swing hits when your weapon reaches something, not at a fixed moment of the animation, which often comes before the weapon gets there. A swing that reaches nothing hits as it ends, so its reach is the game's. Off, hits come at the animation's fixed moment, as in vanilla. (Synced with server)",
+                null, Synced()));
         MovesetsEnabled = config.Bind("Movesets", "Enabled", true,
             new ConfigDescription("Movesets: what you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each attack has its own section, such as [Moveset.Swords.Sprint]. Off, every attack is the weapon's own. The four settings below choose which parts of a moveset attack apply. (Synced with server)",
                 null, Synced()));
