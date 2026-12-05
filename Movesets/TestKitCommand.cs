@@ -35,7 +35,7 @@ internal sealed class TestKitCommand : ConsoleCommand
 
     public override string Name => "activecombat_testkit";
 
-    public override string Help => "[quality 1-4] Gives one weapon of every ActiveCombat moveset class (including those other mods add), a buckler, a round shield, and a second sword, axe, mace, knife and spear for dual wielding.";
+    public override string Help => "[quality 1-4] Gives one weapon of every ActiveCombat moveset class (including those other mods add), a buckler, a round shield, and a second sword, axe, mace, knife and spear for dual wielding (and a second of each added class that can be dual wielded).";
 
     public override bool IsCheat => true;
 
@@ -90,7 +90,7 @@ internal sealed class TestKitCommand : ConsoleCommand
             yield return offHand;
         }
 
-        foreach (string prefab in Movesets.AddedTestKit)
+        foreach (string prefab in Movesets.AddedTestKit())
         {
             yield return prefab;
         }
