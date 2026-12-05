@@ -49,7 +49,7 @@ internal sealed class StanceStepSettings
         _damage = config.Bind(section, "Damage", damage,
             Describe("Damage, times the hitting weapon's own primary attack.", new AcceptableValueRange<float>(0f, 5f)));
         _stamina = config.Bind(section, "Stamina", stamina,
-            Describe("Stamina cost, times the main-hand weapon's own primary attack (the off-hand weapon's in an off-hand stance).", new AcceptableValueRange<float>(0f, 5f)));
+            Describe("Stamina cost, times the primary attack of the weapon that swings (the off-hand weapon's when Hands is Left or in an off-hand stance, else the main-hand weapon's).", new AcceptableValueRange<float>(0f, 5f)));
         _mirror = config.Bind(section, "Mirror", mirror,
             Describe("Plays the animation mirrored, left to right, so a right-hand swing comes from the left hand."));
     }

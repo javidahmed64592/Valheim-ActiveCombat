@@ -254,7 +254,7 @@ internal static class Stances
     /// <summary>
     /// Before StartAttack: the stance attack the player is about to make, or null to leave it to movesets and the
     /// weapon. A heavy is built on the main-hand weapon's primary attack, not its secondary, so its damage is the
-    /// step's own.
+    /// step's own. An attack only the off-hand weapon strikes is built on that weapon's.
     /// </summary>
     public static StanceAttack Begin(Player player, bool secondary)
     {
@@ -271,7 +271,7 @@ internal static class Stances
         if (secondary)
         {
             StanceStep heavy = Heavies[stance].Step(mainHand, player.m_leftItem);
-            _starting = heavy == null ? null : new StanceAttack(stance, heavy, -1, 0, mainHand, "heavy");
+            _starting = heavy == null ? null : new StanceAttack(stance, heavy, -1, 0, BuiltOn(player, heavy.Hands, mainHand), "heavy");
             return _starting;
         }
 
@@ -301,7 +301,7 @@ internal static class Stances
             next = 0;
         }
 
-        _starting = new StanceAttack(stance, combo[next], next, combo.Count, source, $"step {next + 1}");
+        _starting = new StanceAttack(stance, combo[next], next, combo.Count, BuiltOn(player, combo[next].Hands, source), $"step {next + 1}");
         return _starting;
     }
 
@@ -326,7 +326,7 @@ internal static class Stances
         }
 
         ItemDrop.ItemData source = DualStances.IsOffHandOnly(stance) ? player.m_leftItem : player.m_rightItem;
-        _starting = new StanceAttack(stance, new StanceStep(entry, settings.Hands), -1, 0, source, context.ToString());
+        _starting = new StanceAttack(stance, new StanceStep(entry, settings.Hands), -1, 0, BuiltOn(player, settings.Hands, source), context.ToString());
         return _starting;
     }
 
@@ -336,10 +336,26 @@ internal static class Stances
         return DualStances.IsOffHandOnly(stance) ? humanoid.m_unarmedWeapon?.m_itemData : humanoid.m_rightItem;
     }
 
-    /// <summary>Whether the stance attack about to start plays its animation mirrored.</summary>
-    public static bool StartingMirrored()
+    /// <summary>
+    /// The weapon a stance attack is built on: the off-hand weapon for one only it strikes, so the swing's sound,
+    /// effects and stamina are the weapon that swings; otherwise the lead weapon.
+    /// </summary>
+    private static ItemDrop.ItemData BuiltOn(Humanoid humanoid, StanceHands hands, ItemDrop.ItemData lead)
     {
-        return _starting?.Entry is { Animation: not null, Mirror: true };
+        return hands == StanceHands.Left && OffHand.IsEligible(humanoid.m_leftItem) ? humanoid.m_leftItem : lead;
+    }
+
+    /// <summary>
+    /// The stance attack about to start: whether its animation plays mirrored, and which hands' weapons swing in it.
+    /// False when it isn't a stance attack.
+    /// </summary>
+    public static bool StartingAttack(out bool mirrored, out bool left, out bool right)
+    {
+        StanceAttack stance = _starting;
+        mirrored = stance?.Entry is { Animation: not null, Mirror: true };
+        left = stance != null && stance.Hands != StanceHands.Right;
+        right = stance != null && stance.Hands != StanceHands.Left;
+        return stance != null;
     }
 
     /// <summary>The stance attack about to start won't, e.g. its animation is missing.</summary>
@@ -364,6 +380,13 @@ internal static class Stances
 
         stance.Attack = attack;
         _current = stance;
+
+        // An attack only the off-hand weapon strikes is that weapon's, for the swing's sound and stamina.
+        if (stance.Hands == StanceHands.Left && stance.Source == humanoid.m_leftItem)
+        {
+            attack.m_weapon = stance.Source;
+        }
+
         if (stance.Step < 0)
         {
             return;
@@ -474,8 +497,8 @@ internal static class Stances
         public readonly int ComboLength = combo;
 
         /// <summary>
-        /// The weapon whose primary attack the stance attack is built on, for its stamina and effects: the main-hand
-        /// weapon, or the off-hand weapon in an off-hand stance.
+        /// The weapon whose primary attack the stance attack is built on, for its stamina and effects: the off-hand
+        /// weapon when only it strikes or in an off-hand stance, else the main-hand weapon.
         /// </summary>
         public readonly ItemDrop.ItemData Source = source;
 

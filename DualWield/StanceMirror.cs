@@ -21,7 +21,7 @@ namespace ActiveCombat.DualWield;
 /// </para>
 /// <para>
 /// The attacking player tells everyone, the local client included, whether the attack they just started is mirrored
-/// (<see cref="AfterStartAttack"/>). Only an attack that starts counts: the game tries to start one every frame while
+/// and which hands' weapons swing in it (<see cref="AfterStartAttack"/>). Only an attack that starts counts: the game tries to start one every frame while
 /// an attack is queued, and the tries that fail mid-swing would otherwise set the flag for the next combo step too
 /// early. Each client mirrors that attack's animation state with <see cref="StanceMirrorJob"/>, blended in and out
 /// with the animator's own transitions, so two pokes in a row, one mirrored and one not, each keep their own. The
@@ -29,10 +29,19 @@ namespace ActiveCombat.DualWield;
 /// The game's foot placement is off while mirrored (it fights the mirrored legs). The weapon stays in the game's
 /// left-hand grip, which holds it the right way round in a mirrored swing.
 /// </para>
+/// <para>
+/// The game shows only the main-hand weapon's trail, so a stance attack's trail shows on the weapons that swing in it
+/// instead (<see cref="AfterSetWeaponTrails"/>).
+/// </para>
 /// </summary>
 internal sealed class StanceMirror : MonoBehaviour
 {
-    private const string Rpc = "ActiveCombat_MirrorAttack";
+    private const string Rpc = "ActiveCombat_StanceAttack";
+
+    /// <summary>What the RPC tells about an attack: mirrored, and the hands that swing (neither: not a stance attack).</summary>
+    private const int Mirrored = 1;
+    private const int RightHand = 2;
+    private const int LeftHand = 4;
 
     /// <summary>How long after an attack state begins a late flag still applies to it, in seconds.</summary>
     private const float LateFlagWindow = 0.3f;
@@ -46,8 +55,9 @@ internal sealed class StanceMirror : MonoBehaviour
     private bool _footIkOff;
     private bool _footIkBefore;
 
-    /// <summary>Whether the player's next attack is mirrored, as last told.</summary>
+    /// <summary>Whether the player's latest attack is mirrored, and the hands that swing in it, as last told.</summary>
     private bool _flag;
+    private int _hands;
 
     /// <summary>Whether the attack state now playing, and the one being blended into, are mirrored.</summary>
     private bool _currentFlag;
@@ -60,7 +70,7 @@ internal sealed class StanceMirror : MonoBehaviour
     private float _stateSince = float.NegativeInfinity;
 
     /// <summary>What the local player last told everyone, so the RPC only goes out when it changes.</summary>
-    private static bool _sent;
+    private static int _sent;
 
     /// <summary>When a player spawns, on every client: listens for whether their attacks are mirrored.</summary>
     public static void Register(Player player)
@@ -71,10 +81,10 @@ internal sealed class StanceMirror : MonoBehaviour
             return;
         }
 
-        view.Register<bool>(Rpc, (_, mirrored) => SetFlag(player, mirrored));
+        view.Register<int>(Rpc, (_, attack) => SetAttack(player, attack));
         if (player == Player.m_localPlayer || view.IsOwner())
         {
-            _sent = false;
+            _sent = 0;
         }
 
         // The mirror joins the animator now, while the player spawns: joining or leaving a playing animator shows
@@ -95,7 +105,7 @@ internal sealed class StanceMirror : MonoBehaviour
         return mirror;
     }
 
-    /// <summary>After the local player's attack starts: tells everyone whether it plays mirrored.</summary>
+    /// <summary>After the local player's attack starts: tells everyone whether it plays mirrored and which hands swing.</summary>
     public static void AfterStartAttack(Humanoid humanoid, bool started)
     {
         if (!started || humanoid is not Player player || player != Player.m_localPlayer)
@@ -103,17 +113,69 @@ internal sealed class StanceMirror : MonoBehaviour
             return;
         }
 
-        bool mirrored = Stances.StartingMirrored();
-        SetFlag(player, mirrored);
-        if (mirrored != _sent && player.m_nview != null && player.m_nview.IsValid())
+        int attack = 0;
+        if (Stances.StartingAttack(out bool mirrored, out bool left, out bool right))
         {
-            player.m_nview.InvokeRPC(ZNetView.Everybody, Rpc, mirrored);
-            _sent = mirrored;
+            attack = (mirrored ? Mirrored : 0) | (right ? RightHand : 0) | (left ? LeftHand : 0);
+        }
+
+        SetAttack(player, attack);
+        if (attack != _sent && player.m_nview != null && player.m_nview.IsValid())
+        {
+            player.m_nview.InvokeRPC(ZNetView.Everybody, Rpc, attack);
+            _sent = attack;
         }
     }
 
-    private static void SetFlag(Player player, bool mirrored)
+    /// <summary>
+    /// After the game turns a player's weapon trail on or off, on every client: in a stance attack, the trail shows on
+    /// the weapons that swing in it. Off turns off both hands' trails.
+    /// </summary>
+    public static void AfterSetWeaponTrails(VisEquipment vis, bool enabled)
     {
+        if (vis == null || vis.m_useAllTrails)
+        {
+            return;
+        }
+
+        StanceMirror mirror = vis.GetComponent<StanceMirror>();
+        if (mirror == null)
+        {
+            return;
+        }
+
+        if (!enabled)
+        {
+            SetTrails(vis.m_leftItemInstance, false);
+            return;
+        }
+
+        int hands = mirror._hands;
+        if ((hands & (RightHand | LeftHand)) == 0)
+        {
+            return;
+        }
+
+        SetTrails(vis.m_rightItemInstance, (hands & RightHand) != 0);
+        SetTrails(vis.m_leftItemInstance, (hands & LeftHand) != 0);
+    }
+
+    private static void SetTrails(GameObject instance, bool emit)
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        foreach (MeleeWeaponTrail trail in instance.GetComponentsInChildren<MeleeWeaponTrail>())
+        {
+            trail.Emit = emit;
+        }
+    }
+
+    private static void SetAttack(Player player, int attack)
+    {
+        bool mirrored = (attack & Mirrored) != 0;
         if (player == null)
         {
             return;
@@ -122,7 +184,7 @@ internal sealed class StanceMirror : MonoBehaviour
         StanceMirror mirror = player.GetComponent<StanceMirror>();
         if (mirror == null)
         {
-            if (!mirrored)
+            if (attack == 0)
             {
                 return;
             }
@@ -135,6 +197,7 @@ internal sealed class StanceMirror : MonoBehaviour
         }
 
         mirror._flag = mirrored;
+        mirror._hands = attack;
         mirror.ApplyToStartedAttack(mirrored);
     }
 

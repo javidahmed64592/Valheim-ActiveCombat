@@ -131,7 +131,7 @@ internal static class Player_Awake_DualWieldPatch
 
 /// <summary>
 /// After an attack starts (the game tries every frame while an attack is queued; only one that starts counts): tells
-/// everyone whether it plays mirrored.
+/// everyone whether it plays mirrored and which hands swing in it.
 /// </summary>
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
 [Feature(OffHand.Feature)]
@@ -140,6 +140,17 @@ internal static class Humanoid_StartAttack_DualWieldPatch
     private static void Postfix(Humanoid __instance, bool __result)
     {
         StanceMirror.AfterStartAttack(__instance, __result);
+    }
+}
+
+/// <summary>The weapon trail of a stance attack shows on the weapons that swing, not always the main hand's.</summary>
+[HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.SetWeaponTrails))]
+[Feature(OffHand.Feature)]
+internal static class VisEquipment_SetWeaponTrails_DualWieldPatch
+{
+    private static void Postfix(VisEquipment __instance, bool enabled)
+    {
+        StanceMirror.AfterSetWeaponTrails(__instance, enabled);
     }
 }
 
