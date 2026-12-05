@@ -8,7 +8,7 @@
 - **Mirrored stance attacks:** the game has no left-hand pokes or one-handed left swings, so stance attacks can play a right-hand animation mirrored (the `Mirror` setting on every stance attack). Other players see it too.
 - **Hits on contact:** melee swings hit when your weapon reaches the target, not at the animation's fixed moment, which often came before the blade got there (Skoll and Hati hit a third of the way into each slash). A swing that touches nothing still hits as it ends, with the game's reach. `[Hits] WeaponContact` turns it off.
 - Hold Ctrl to equip a weapon into your off-hand with your hands empty, or while holding a two-handed weapon, bow, tool, spear or torch (it's unequipped, as it is for a shield).
-- `activecombat_testkit` gives a second spear for dual wielding.
+- `activecombat_testkit` gives a second spear for dual wielding, and a second weapon of each class other mods add that can be dual wielded.
 - **Fixed** stance attacks where only the off-hand weapon strikes (such as Twin chops' first chops) showing the main-hand weapon's trail and playing its swing sound. The trail, sound and stamina now come from the weapon that swings.
 
 ## 0.6.2

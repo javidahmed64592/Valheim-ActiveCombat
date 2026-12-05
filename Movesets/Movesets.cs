@@ -220,8 +220,23 @@ internal static class Movesets
     /// <summary>The config files other mods' weapon classes live in, so reloading the config reloads them too.</summary>
     public static IEnumerable<ConfigFile> AddedConfigs => Added.Select(added => added.Config).Distinct();
 
-    /// <summary>A weapon of each class other mods added, for the test kit.</summary>
-    public static IEnumerable<string> AddedTestKit => Added.Select(added => added.TestKitPrefab).Where(prefab => !string.IsNullOrEmpty(prefab));
+    /// <summary>A weapon of each class other mods added for the test kit, and a second of those that can be dual wielded.</summary>
+    public static IEnumerable<string> AddedTestKit()
+    {
+        foreach (AddedClass added in Added)
+        {
+            if (string.IsNullOrEmpty(added.TestKitPrefab))
+            {
+                continue;
+            }
+
+            yield return added.TestKitPrefab;
+            if (added.Class.DualWieldAs != null)
+            {
+                yield return added.TestKitPrefab;
+            }
+        }
+    }
 
     /// <summary>
     /// Per-attack fields that were settings before 0.6.0 and now keep the attack's own values. HoldUntilLanding is gone:
