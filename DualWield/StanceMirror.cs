@@ -34,12 +34,6 @@ internal sealed class StanceMirror : MonoBehaviour
 {
     private const string Rpc = "ActiveCombat_MirrorAttack";
 
-    /// <summary>
-    /// The share of a blend between a mirrored attack and an unmirrored one over which the mirroring swaps sides
-    /// (0.05 seconds of the spear poke's 0.2).
-    /// </summary>
-    private const float CrossingShare = 0.25f;
-
     /// <summary>How long after an attack state begins a late flag still applies to it, in seconds.</summary>
     private const float LateFlagWindow = 0.3f;
 
@@ -245,17 +239,7 @@ internal sealed class StanceMirror : MonoBehaviour
 
         float blend = Mathf.Clamp01(_animator.GetAnimatorTransitionInfo(0).normalizedTime);
         AnimatorStateInfo into = _animator.GetNextAnimatorStateInfo(0);
-        bool from = IsMirrored(current, _currentFlag);
-        bool to = IsMirrored(into, _nextFlag);
-        if (from != to && current.tagHash == Humanoid.s_animatorTagAttack && into.tagHash == Humanoid.s_animatorTagAttack)
-        {
-            // One attack chained into another, one side mirrored: halfway, each leg would take the average of the
-            // two (a lunge and its mirror image), straightening the legs under lowered hips, which sinks the feet
-            // into the ground. So the side swaps over the blend's first part only.
-            blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(blend / CrossingShare));
-        }
-
-        return (from ? 1f - blend : 0f) + (to ? blend : 0f);
+        return (IsMirrored(current, _currentFlag) ? 1f - blend : 0f) + (IsMirrored(into, _nextFlag) ? blend : 0f);
     }
 
     /// <summary>With [Movesets] ShowMessages on, logs each attack state the local player's mirror sees begin.</summary>
