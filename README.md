@@ -20,7 +20,7 @@ Hold **Ctrl** while equipping a one-handed sword, axe, mace, knife or spear to p
 | Twin chops | Axes and maces | Alternating chops ending in double hits | Cleave with both |
 | Sword pair | A sword with a sword, axe or mace | Sword swings woven with off-hand cuts | Cleave with both |
 | Main-gauche | A sword, axe or mace with an off-hand knife | Your main weapon's combo with an off-hand slice | Leap with both blades |
-| Spear pair | Two spears | Pokes from each hand ending in a two-spear thrust | Throw your main spear |
+| Spear pair | Two spears | Alternating pokes from each hand | Throw your main spear |
 | Spear and blade | A spear with an off-hand sword, axe, mace or knife | Pokes woven with the off-hand weapon's own strike | Throw your spear |
 | Blade and spear | A sword, axe, mace or knife with an off-hand spear | Your main weapon's combo with an off-hand poke | Your main weapon's own |
 | Off-hand knife, sword, axe, mace or spear | An empty main hand and an off-hand weapon | The weapon's own combo, swung from the left hand | Kick |

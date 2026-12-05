@@ -130,17 +130,16 @@ internal static class Player_Awake_DualWieldPatch
 }
 
 /// <summary>
-/// Before an attack starts, after the movesets' prefix picked the stance attack: tells everyone whether it plays
-/// mirrored, ahead of the game's own animation trigger.
+/// After an attack starts (the game tries every frame while an attack is queued; only one that starts counts): tells
+/// everyone whether it plays mirrored.
 /// </summary>
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
-[HarmonyPriority(Priority.Low)]
 [Feature(OffHand.Feature)]
 internal static class Humanoid_StartAttack_DualWieldPatch
 {
-    private static void Prefix(Humanoid __instance)
+    private static void Postfix(Humanoid __instance, bool __result)
     {
-        StanceMirror.BeforeStartAttack(__instance);
+        StanceMirror.AfterStartAttack(__instance, __result);
     }
 }
 

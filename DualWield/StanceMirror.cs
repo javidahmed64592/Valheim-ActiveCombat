@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+using ActiveCombat.Core;
+
 using Unity.Collections;
 
 using UnityEngine;
@@ -18,10 +20,12 @@ namespace ActiveCombat.DualWield;
 /// spear in the left hand pokes mirrored.
 /// </para>
 /// <para>
-/// The attacking player tells everyone, the local client included, whether their next attack is mirrored, just
-/// before its animation starts (<see cref="BeforeStartAttack"/>); the RPC arrives ahead of the game's own animation
-/// trigger. Each client then mirrors that attack's animation state with <see cref="StanceMirrorJob"/>, blended in
-/// and out with the animator's own transitions, so two pokes in a row, one mirrored and one not, each keep their own.
+/// The attacking player tells everyone, the local client included, whether the attack they just started is mirrored
+/// (<see cref="AfterStartAttack"/>). Only an attack that starts counts: the game tries to start one every frame while
+/// an attack is queued, and the tries that fail mid-swing would otherwise set the flag for the next combo step too
+/// early. Each client mirrors that attack's animation state with <see cref="StanceMirrorJob"/>, blended in and out
+/// with the animator's own transitions, so two pokes in a row, one mirrored and one not, each keep their own. The
+/// RPC follows the game's animation trigger, so a flag arriving just after its attack began still applies to it.
 /// The game's foot placement is off while mirrored (it fights the mirrored legs). The weapon stays in the game's
 /// left-hand grip, which holds it the right way round in a mirrored swing.
 /// </para>
@@ -29,6 +33,9 @@ namespace ActiveCombat.DualWield;
 internal sealed class StanceMirror : MonoBehaviour
 {
     private const string Rpc = "ActiveCombat_MirrorAttack";
+
+    /// <summary>How long after an attack state begins a late flag still applies to it, in seconds.</summary>
+    private const float LateFlagWindow = 0.3f;
 
     private Animator _animator;
     private CharacterAnimEvent _animEvent;
@@ -50,6 +57,7 @@ internal sealed class StanceMirror : MonoBehaviour
     private float _currentTime;
     private int _nextHash;
     private float _nextTime;
+    private float _stateSince = float.NegativeInfinity;
 
     /// <summary>What the local player last told everyone, so the RPC only goes out when it changes.</summary>
     private static bool _sent;
@@ -70,13 +78,10 @@ internal sealed class StanceMirror : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Before the local player's attack starts, after the stance attack is chosen: tells everyone whether it plays
-    /// mirrored.
-    /// </summary>
-    public static void BeforeStartAttack(Humanoid humanoid)
+    /// <summary>After the local player's attack starts: tells everyone whether it plays mirrored.</summary>
+    public static void AfterStartAttack(Humanoid humanoid, bool started)
     {
-        if (humanoid is not Player player || player != Player.m_localPlayer)
+        if (!started || humanoid is not Player player || player != Player.m_localPlayer)
         {
             return;
         }
@@ -114,6 +119,28 @@ internal sealed class StanceMirror : MonoBehaviour
         }
 
         mirror._flag = mirrored;
+        mirror.ApplyToStartedAttack(mirrored);
+    }
+
+    /// <summary>
+    /// A flag that comes just after its attack began (a remote player's RPC follows the animation trigger) applies to
+    /// that attack: the blend into it, or the attack state itself when it began without one.
+    /// </summary>
+    private void ApplyToStartedAttack(bool mirrored)
+    {
+        if (_animator == null || Time.time - _stateSince > LateFlagWindow)
+        {
+            return;
+        }
+
+        if (_inTransition)
+        {
+            _nextFlag = mirrored;
+        }
+        else
+        {
+            _currentFlag = mirrored;
+        }
     }
 
     private bool Init(Player player)
@@ -170,6 +197,8 @@ internal sealed class StanceMirror : MonoBehaviour
             if (!_inTransition || next.fullPathHash != _nextHash || next.normalizedTime < _nextTime - 0.01f)
             {
                 _nextFlag = _flag;
+                _stateSince = Time.time;
+                Trace(next, "blending into", _nextFlag);
             }
 
             _nextHash = next.fullPathHash;
@@ -182,6 +211,8 @@ internal sealed class StanceMirror : MonoBehaviour
         else if (current.fullPathHash != _currentHash || current.normalizedTime < _currentTime - 0.01f)
         {
             _currentFlag = _flag;
+            _stateSince = Time.time;
+            Trace(current, "entered", _currentFlag);
         }
 
         _inTransition = inTransition;
@@ -196,6 +227,16 @@ internal sealed class StanceMirror : MonoBehaviour
         float blend = Mathf.Clamp01(_animator.GetAnimatorTransitionInfo(0).normalizedTime);
         AnimatorStateInfo into = _animator.GetNextAnimatorStateInfo(0);
         return (IsMirrored(current, _currentFlag) ? 1f - blend : 0f) + (IsMirrored(into, _nextFlag) ? blend : 0f);
+    }
+
+    /// <summary>With [Movesets] ShowMessages on, logs each attack state the local player's mirror sees begin.</summary>
+    private void Trace(AnimatorStateInfo state, string how, bool flag)
+    {
+        if (CombatConfig.ShowMovesetMessages.Value && state.tagHash == Humanoid.s_animatorTagAttack
+            && GetComponent<Player>() == Player.m_localPlayer)
+        {
+            ActiveCombatPlugin.Log.LogInfo($"Mirror: {how} attack state {state.shortNameHash}, mirrored {flag}, graph {_graph.IsValid()}");
+        }
     }
 
     private static bool IsMirrored(AnimatorStateInfo state, bool flag)

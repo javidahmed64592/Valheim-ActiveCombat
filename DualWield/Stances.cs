@@ -76,12 +76,13 @@ internal static class Stances
         [DualStance.OffHandSpear] = OffHandCombo(),
 
         // Spear stances: the game has no left-hand poke, so the left spear pokes mirrored. No heavy of their own, so the
-        // main-hand weapon's own secondary plays: a spear is thrown.
+        // main-hand weapon's own secondary plays: a spear is thrown. The game's two-handed thrusts (atgeir) hold
+        // one-handed spears the wrong way round.
         [DualStance.SpearPair] = new(
         [
             ("WeaponStep1", StanceHands.Right, 1f, 1f, false),
             ("WeaponStep1", StanceHands.Left, 1f, 1f, true),
-            ("atgeir_attack0", StanceHands.Both, 1f, 1.2f, false),
+            ("WeaponStep1", StanceHands.Right, 1f, 1f, false),
         ], (StanceStepSettings.None, StanceHands.Right, 1f, 1f, false)),
         [DualStance.SpearAndBlade] = new(
         [
@@ -184,26 +185,27 @@ internal static class Stances
             (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
         ],
 
-        // Spear stances: pokes from the hand with the spear, and a two-weapon thrust in the air.
+        // Spear stances: pokes from the hand with the spear. The game's two-handed thrusts (atgeir) hold one-handed
+        // spears the wrong way round, so there's no two-spear attack.
         [DualStance.SpearPair] =
         [
             (new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f }, StanceHands.Right),
             (new("spear_poke") { Damage = 0.9f, Stamina = 0.9f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
-            (new("atgeir_attack0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
+            (new("spear_poke") { Damage = 1f, Stamina = 1f }, StanceHands.Right),
             (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
         ],
         [DualStance.SpearAndBlade] =
         [
             (new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f }, StanceHands.Right),
             (new("spear_poke") { Damage = 0.9f, Stamina = 0.9f, Speed = 1.2f }, StanceHands.Right),
-            (new("atgeir_attack0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
+            (new("spear_poke") { Damage = 1f, Stamina = 1f }, StanceHands.Right),
             (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f }, StanceHands.Right),
         ],
         [DualStance.BladeAndSpear] =
         [
             (new("spear_poke") { Damage = 1f, Stamina = 1.2f, Range = 1.3f, Mirror = true }, StanceHands.Left),
             (new("spear_poke") { Damage = 0.9f, Stamina = 0.9f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
-            (new("atgeir_attack0") { Damage = 1f, Stamina = 1.2f }, StanceHands.Both),
+            (new("spear_poke") { Damage = 1f, Stamina = 1f, Mirror = true }, StanceHands.Left),
             (new("spear_poke") { Damage = 1.75f, Stamina = 0.8f, Stagger = 2f, Windup = 1.2f, Speed = 1.2f, Mirror = true }, StanceHands.Left),
         ],
     };
@@ -482,7 +484,7 @@ internal static class Stances
 
         public string Describe()
         {
-            return $"{Stance} {label}: {Entry.Animation}";
+            return $"{Stance} {label}: {Entry.Animation}" + (Entry.Mirror ? " (mirrored)" : "");
         }
     }
 

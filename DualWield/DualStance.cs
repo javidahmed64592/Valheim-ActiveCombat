@@ -31,7 +31,7 @@ internal enum DualStance
     /// <summary>An empty main hand and an off-hand mace: the mace's own combo, mirrored, and a kick.</summary>
     OffHandMace = 8,
 
-    /// <summary>Two spears: alternating pokes, a two-spear thrust, and the main spear thrown as the heavy.</summary>
+    /// <summary>Two spears: alternating pokes from each hand, and the main spear thrown as the heavy.</summary>
     SpearPair = 9,
 
     /// <summary>A spear with an off-hand sword, axe, mace or knife: pokes woven with the off-hand weapon's own strikes.</summary>
