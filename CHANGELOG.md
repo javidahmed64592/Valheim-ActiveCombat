@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Hits on contact:** melee swings now hit when your weapon reaches the target, not at the animation's fixed moment, which often came before the blade got there (Skoll and Hati hit a third of the way into each slash). The blade is traced from grip to tip through the swing; a swing that touches nothing still hits as it ends, with the game's reach. In a stance, the hand that strikes is traced. `[Hits] WeaponContact` turns it off.
 - **Off-hand stances:** with an empty main hand, an off-hand weapon fights on its own: its own combo, mirrored to swing from the left hand (other players see it too), and a kick as the heavy. One stance per off-hand weapon (Off-hand knife, sword, axe or mace), each with its own combo and sprint, roll, jump and counter attacks in `[Stance.OffHand…]`.
 - Unequipping your main weapon now leaves your off-hand weapon in hand and switches you into its off-hand stance, instead of unequipping it (0.6.2). Hold Ctrl to equip a weapon into your off-hand with your hands empty, or while holding a two-handed weapon, bow, tool, spear or torch, which is unequipped as it is for a shield.
 
