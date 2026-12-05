@@ -30,12 +30,12 @@ internal sealed class TestKitCommand : ConsoleCommand
 
     private static readonly string[] Shields = ["ShieldBronzeBuckler", "ShieldBanded"];
 
-    /// <summary>A second sword, axe, mace and knife, for dual wielding every pair.</summary>
-    private static readonly string[] OffHands = ["SwordBronze", "AxeBronze", "MaceBronze", "KnifeCopper"];
+    /// <summary>A second sword, axe, mace, knife and spear, for dual wielding every pair.</summary>
+    private static readonly string[] OffHands = ["SwordBronze", "AxeBronze", "MaceBronze", "KnifeCopper", "SpearFlint"];
 
     public override string Name => "activecombat_testkit";
 
-    public override string Help => "[quality 1-4] Gives one weapon of every ActiveCombat moveset class (including those other mods add), a buckler, a round shield, and a second sword, axe, mace and knife for dual wielding.";
+    public override string Help => "[quality 1-4] Gives one weapon of every ActiveCombat moveset class (including those other mods add), a buckler, a round shield, and a second sword, axe, mace, knife and spear for dual wielding.";
 
     public override bool IsCheat => true;
 

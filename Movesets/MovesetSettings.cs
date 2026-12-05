@@ -23,10 +23,11 @@ internal sealed class MovesetSettings
     private readonly ConfigEntry<float> _damage;
     private readonly ConfigEntry<float> _stamina;
     private readonly ConfigEntry<StanceHands> _hands;
+    private readonly ConfigEntry<bool> _mirror;
 
     /// <summary>
     /// Binds the attack's fields. With <paramref name="hands"/>, for a dual-wield stance, it also has a Hands field
-    /// saying which weapon each hit uses.
+    /// saying which weapon each hit uses, and a Mirror field.
     /// </summary>
     public MovesetSettings(ConfigFile config, string section, string attack, MovesetEntry defaults, StanceHands? hands = null)
     {
@@ -46,6 +47,8 @@ internal sealed class MovesetSettings
             _hands = config.Bind(section, "Hands", hands.Value,
                 Describe("Which weapon each hit uses: Right (main hand), Left (off-hand), Both (each weapon deals half the "
                     + "damage), or RightThenLeft and LeftThenRight for animations that hit twice."));
+            _mirror = config.Bind(section, "Mirror", defaults?.Mirror ?? false,
+                Describe("Plays the animation mirrored, left to right, so a right-hand swing comes from the left hand."));
         }
 
         _damage = config.Bind(section, "Damage", defaults?.Damage ?? 1f,
@@ -74,6 +77,7 @@ internal sealed class MovesetSettings
                 Type = _defaults?.Type ?? MovesetAttackType.Weapon,
                 Windup = _defaults?.Windup ?? 1f,
                 Speed = _defaults?.Speed ?? 1f,
+                Mirror = _mirror?.Value ?? false,
             };
     }
 }

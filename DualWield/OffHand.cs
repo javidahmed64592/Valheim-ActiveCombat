@@ -17,7 +17,7 @@ internal enum OffHandModifier
 
 /// <summary>
 /// <para>
-/// Dual wielding: a second one-handed sword, axe, mace or knife in the left hand. Holding the off-hand key while
+/// Dual wielding: a second one-handed sword, axe, mace, knife or spear in the left hand. Holding the off-hand key while
 /// equipping marks the weapon as an off-hand weapon, and a marked weapon always goes to the left hand: when equipped
 /// from the inventory, when drawn again after sheathing (the game draws the left hand first) and when a save loads
 /// (in inventory order). The mark is kept in the item's own data, so it survives saving; equipping the weapon without
@@ -26,11 +26,11 @@ internal enum OffHandModifier
 /// <para>
 /// With a weapon in each hand, changing the main-hand weapon keeps the off-hand one, where the game would drop
 /// anything but a shield or torch. The off-hand weapon blocks and parries, as a shield would, since the game blocks
-/// with whatever is in the left hand. Spears stay main-hand only.
+/// with whatever is in the left hand. A spear pairs with any of them, or another spear.
 /// </para>
 /// <para>
 /// An off-hand weapon with an empty main hand fights in an off-hand stance: the weapon's own combo, mirrored to swing
-/// from the left hand (<see cref="OffHandMirror"/>), and a kick as the heavy. Unequipping the main-hand weapon leaves the off-hand one where it is.
+/// from the left hand (<see cref="StanceMirror"/>), and a kick as the heavy. Unequipping the main-hand weapon leaves the off-hand one where it is.
 /// </para>
 /// </summary>
 internal static class OffHand
@@ -41,7 +41,7 @@ internal static class OffHand
     private const string MarkKey = "activecombat_offhand";
 
     /// <summary>
-    /// A sword, axe, mace or knife held in one hand, or a one-handed weapon of a class another mod added that fights
+    /// A sword, axe, mace, knife or spear held in one hand, or a one-handed weapon of a class another mod added that fights
     /// like one of them.
     /// </summary>
     public static bool IsEligible(ItemDrop.ItemData item)

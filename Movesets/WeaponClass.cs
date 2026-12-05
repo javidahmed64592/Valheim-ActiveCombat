@@ -31,7 +31,7 @@ internal sealed class WeaponClass
     public static readonly WeaponClass Atgeirs = new("Atgeirs");
 
     /// <summary>The built-in classes a weapon can be dual wielded as.</summary>
-    public static readonly WeaponClass[] OneHanded = [Swords, Axes, Maces, Knives];
+    public static readonly WeaponClass[] OneHanded = [Swords, Axes, Maces, Knives, Spears];
 
     private WeaponClass(string name)
     {
@@ -50,7 +50,7 @@ internal sealed class WeaponClass
 
     /// <summary>
     /// The built-in one-handed class whose stances, pose and sheath the class's one-handed weapons use when dual
-    /// wielded: itself for swords, axes, maces and knives, the class another mod chose for its own, or null when
+    /// wielded: itself for swords, axes, maces, knives and spears, the class another mod chose for its own, or null when
     /// the class can't be dual wielded.
     /// </summary>
     public WeaponClass DualWieldAs { get; private set; }

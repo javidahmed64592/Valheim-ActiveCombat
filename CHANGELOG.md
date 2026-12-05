@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+- **Dual-wield spears:** a spear can go in either hand, with another spear or a sword, axe, mace or knife. Four new stances: **Spear pair** (alternating pokes from each hand; the heavy throws your main spear), **Spear and blade** (a main-hand spear's pokes woven with the off-hand weapon's own strike; the heavy throws the spear), **Blade and spear** (your main weapon's combo with an off-hand poke) and **Off-hand spear** (pokes from the left hand, and a kick).
+- **Mirrored stance attacks:** the game has no left-hand poke or one-handed left swing, so stance attacks can now play a right-hand animation mirrored, with a `Mirror` setting on every stance attack. The off-hand stances use it for the weapon's own combo, and the spear stances for the left-hand pokes. Other players see the mirrored attacks too.
+- `activecombat_testkit` gives a second spear (a flint spear) for dual wielding.
 - **Hits on contact:** melee swings now hit when your weapon reaches the target, not at the animation's fixed moment, which often came before the blade got there (Skoll and Hati hit a third of the way into each slash). The blade is traced from grip to tip through the swing; a swing that touches nothing still hits as it ends, with the game's reach. In a stance, the hand that strikes is traced. `[Hits] WeaponContact` turns it off.
 - **Off-hand stances:** with an empty main hand, an off-hand weapon fights on its own: its own combo, mirrored to swing from the left hand (other players see it too), and a kick as the heavy. One stance per off-hand weapon (Off-hand knife, sword, axe or mace), each with its own combo and sprint, roll, jump and counter attacks in `[Stance.OffHand…]`.
 - Unequipping your main weapon now leaves your off-hand weapon in hand and switches you into its off-hand stance, instead of unequipping it (0.6.2). Hold Ctrl to equip a weapon into your off-hand with your hands empty, or while holding a two-handed weapon, bow, tool, spear or torch, which is unequipped as it is for a shield.
+- **Fixed** stance attacks where only the off-hand weapon strikes showing the main-hand weapon's trail and playing its swing sound, as though it swung too (Twin chops' left chops, the left-hand pokes). The trail now shows on the weapons that swing, and the swing's sound, effects and stamina are those of the weapon that strikes.
 
 ## 0.6.2
 

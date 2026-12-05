@@ -118,16 +118,39 @@ internal static class Humanoid_SetupAnimationState_DualWieldPatch
     }
 }
 
-/// <summary>
-/// An off-hand weapon with an empty main hand attacks mirrored, on every client.
-/// </summary>
-[HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.UpdateEquipmentVisuals))]
+/// <summary>Every client listens for whether each player's attacks play mirrored.</summary>
+[HarmonyPatch(typeof(Player), nameof(Player.Awake))]
 [Feature(OffHand.Feature)]
-internal static class VisEquipment_UpdateEquipmentVisuals_DualWieldPatch
+internal static class Player_Awake_DualWieldPatch
 {
-    private static void Prefix(VisEquipment __instance)
+    private static void Postfix(Player __instance)
     {
-        OffHandMirror.BeforeEquipmentVisuals(__instance);
+        StanceMirror.Register(__instance);
+    }
+}
+
+/// <summary>
+/// After an attack starts (the game tries every frame while an attack is queued; only one that starts counts): tells
+/// everyone whether it plays mirrored and which hands swing in it.
+/// </summary>
+[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
+[Feature(OffHand.Feature)]
+internal static class Humanoid_StartAttack_DualWieldPatch
+{
+    private static void Postfix(Humanoid __instance, bool __result)
+    {
+        StanceMirror.AfterStartAttack(__instance, __result);
+    }
+}
+
+/// <summary>The weapon trail of a stance attack shows on the weapons that swing, not always the main hand's.</summary>
+[HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.SetWeaponTrails))]
+[Feature(OffHand.Feature)]
+internal static class VisEquipment_SetWeaponTrails_DualWieldPatch
+{
+    private static void Postfix(VisEquipment __instance, bool enabled)
+    {
+        StanceMirror.AfterSetWeaponTrails(__instance, enabled);
     }
 }
 
