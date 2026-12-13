@@ -110,7 +110,7 @@ internal static class CombatConfig
                 new AcceptableValueRange<float>(0f, 0.5f), Synced()));
 
         WeaponContact = config.Bind("Hits", "WeaponContact", true,
-            new ConfigDescription("A melee swing hits when your weapon reaches something, not at a fixed moment of the animation, which often comes before the weapon gets there. A swing that reaches nothing hits as it ends, so its reach is the game's. Off, hits come at the animation's fixed moment, as in vanilla. (Synced with server)",
+            new ConfigDescription("A melee swing hits when your weapon reaches something, not at a fixed moment of the animation, which often comes before the weapon gets there, and every creature the blade touches during the swing is hit once, including those at the ends of the arc. A swing that reaches nothing hits as it ends, so its reach is the game's. Off, hits come at the animation's fixed moment, in the game's cone, as in vanilla. (Synced with server)",
                 null, Synced()));
         MovesetsEnabled = config.Bind("Movesets", "Enabled", true,
             new ConfigDescription("Movesets: what you were doing when you attack picks a different attack from your weapon class's moveset: sprinting, rolling, jumping, plunging from a height, or countering just after a perfect block. Each attack has its own section, such as [Moveset.Swords.Sprint]. Off, every attack is the weapon's own. The four settings below choose which parts of a moveset attack apply. (Synced with server)",
@@ -152,7 +152,7 @@ internal static class CombatConfig
             new ConfigDescription("How much your armour's movement penalty changes the stamina of sprint and roll attacks: the cost is multiplied by 1 minus this times the armour's total movement modifier (weapons and shields don't count). At 3, heavy chest and legs (-10%) cost 30% more and a full Fenris set (+9%) 27% less. 0 turns it off. (Synced with server)",
                 new AcceptableValueRange<float>(0f, 6f), Synced()));
         ShowMovesetMessages = config.Bind("Movesets", "ShowMessages", false,
-            new ConfigDescription("For trying movesets: shows a message naming the weapon class, context and animation of every context attack."));
+            new ConfigDescription("For trying movesets: shows a message naming the weapon class, context and animation of every context attack, and logs the creatures whole-swing hits add (see Hits.WeaponContact)."));
 
         DualWield = config.Bind("Dual Wield", "Enabled", true,
             new ConfigDescription("A second one-handed sword, axe, mace, knife or spear can go in the left hand: hold the off-hand key while equipping it. The off-hand weapon blocks and parries in place of a shield. Off, the left hand holds only shields and torches, as in vanilla. (Synced with server)",

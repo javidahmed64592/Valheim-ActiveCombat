@@ -416,16 +416,66 @@ internal static class Stances
     /// </summary>
     public static HitState BeforeHit(Humanoid humanoid)
     {
-        StanceAttack stance = _current;
-        Attack attack = humanoid.m_currentAttack;
-        if (stance == null || attack == null || stance.Attack != attack || !CombatConfig.DualWield.Value)
+        StanceAttack stance = InProgress(humanoid);
+        if (stance == null)
         {
             return null;
         }
 
+        Attack attack = humanoid.m_currentAttack;
+        return Strike(humanoid, stance, stance.Hits++, attack.OnAttackTrigger);
+    }
+
+    /// <summary>
+    /// The index of the next hit of the stance attack in progress, for <see cref="RepeatHit"/>; -1 when it isn't one.
+    /// </summary>
+    public static int NextHit(Humanoid humanoid)
+    {
+        StanceAttack stance = InProgress(humanoid);
+        return stance == null ? -1 : stance.Hits;
+    }
+
+    /// <summary>
+    /// Runs <paramref name="hit"/> again with the weapons of the stance attack's hit number <paramref name="index"/>
+    /// (twice, with each weapon at half damage, for a hit with both hands), without counting it as a new hit. Outside a
+    /// stance attack, or with dual wielding off, it runs once with the attack's own weapon.
+    /// </summary>
+    public static void RepeatHit(Humanoid humanoid, int index, System.Action hit)
+    {
+        StanceAttack stance = index < 0 || !SafePatcher.IsOn(OffHand.Feature) ? null : InProgress(humanoid);
+        if (stance == null)
+        {
+            hit();
+            return;
+        }
+
+        HitState state = Strike(humanoid, stance, index, hit);
+        try
+        {
+            hit();
+        }
+        finally
+        {
+            state.Restore();
+        }
+    }
+
+    private static StanceAttack InProgress(Humanoid humanoid)
+    {
+        StanceAttack stance = _current;
+        Attack attack = humanoid.m_currentAttack;
+        return stance == null || attack == null || stance.Attack != attack || !CombatConfig.DualWield.Value ? null : stance;
+    }
+
+    /// <summary>
+    /// Puts the weapon of hit number <paramref name="hit"/> in the attack. A hit with both hands halves the attack,
+    /// strikes with the off-hand weapon through <paramref name="offHandHit"/>, then leaves the main-hand weapon in.
+    /// </summary>
+    private static HitState Strike(Humanoid humanoid, StanceAttack stance, int hit, System.Action offHandHit)
+    {
+        Attack attack = humanoid.m_currentAttack;
         ItemDrop.ItemData right = MainHand(humanoid, stance.Stance) ?? humanoid.m_rightItem;
         ItemDrop.ItemData left = OffHand.IsEligible(humanoid.m_leftItem) ? humanoid.m_leftItem : right;
-        int hit = stance.Hits++;
         HitState state = new(attack, stance.Source);
         switch (stance.Hands)
         {
@@ -443,7 +493,7 @@ internal static class Stances
                 attack.m_staggerMultiplier *= 0.5f;
                 attack.m_forceMultiplier *= 0.5f;
                 state.Strike(left);
-                attack.OnAttackTrigger();
+                offHandHit();
                 state.Strike(right);
                 break;
             default:

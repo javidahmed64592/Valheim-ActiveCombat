@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- **Hits for the whole swing:** every creature your blade touches during a melee swing is hit, once per hit, until the weapon trail ends. Sweeps no longer miss enemies at the ends of their arc: creatures the blade passed before the hit moment are hit with it, and creatures it reaches afterwards are hit as it gets there. Those later hits use the same weapon, damage and effects, but don't repeat what a swing does once (its sound, durability, the hit pause), earn experience as extra targets, and count toward the game's split of a swing's damage between its targets (axes, maces, knives, spears and atgeirs split it; swords and two-handed weapons don't). Attacks that hit a single target and pickaxes get no later hits, and surfaces, trees and buildings are still hit only at the hit moment. Part of `[Hits] WeaponContact`.
+
 ## 0.7.0
 
 - **Dual-wield spears:** a spear can go in either hand, paired with another spear or a sword, axe, mace or knife. Four new stances: **Spear pair** (alternating pokes from each hand; the heavy throws your main spear), **Spear and blade** (spear pokes woven with the off-hand weapon's own strike; the heavy throws the spear), **Blade and spear** (your main weapon's combo with an off-hand poke) and **Off-hand spear**.

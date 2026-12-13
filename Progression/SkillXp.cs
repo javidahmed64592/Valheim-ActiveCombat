@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 using ActiveCombat.Adrenaline;
 using ActiveCombat.Core;
+using ActiveCombat.Hits;
 
 using UnityEngine;
 
@@ -54,7 +55,11 @@ internal static class SkillXp
     /// <summary>Replaces vanilla's <c>Character.RaiseSkill</c> call after weapon, projectile and area hits.</summary>
     public static void Raise(Character character, Skills.SkillType skill, float value)
     {
-        character.RaiseSkill(skill, value * TakeWeight(character, skill));
+        float weight = TakeWeight(character, skill);
+        if (weight > 0f)
+        {
+            character.RaiseSkill(skill, value * weight);
+        }
     }
 
     /// <summary>Called as the local player starts blocking a hit.</summary>
@@ -122,13 +127,30 @@ internal static class SkillXp
         }
 
         bool scaled = character is not Player || CombatSkills.Contains(skill);
+        float extraShare = CombatConfig.XpExtraTargetShare.Value;
+
+        // Creatures a swing's blade reaches after its hit already struck one: every one is an extra target.
+        if (SwingTargets.ExtraTargetXp && character == Player.m_localPlayer)
+        {
+            if (Weights.Count == 0 || !scaled)
+            {
+                return 0f;
+            }
+
+            float extra = 0f;
+            foreach (float weight in Weights)
+            {
+                extra += weight * extraShare;
+            }
+            return extra;
+        }
+
         if (Weights.Count == 0 || !scaled)
         {
             return 1f;
         }
 
         Weights.Sort();
-        float extraShare = CombatConfig.XpExtraTargetShare.Value;
         float total = Weights[Weights.Count - 1];
         for (int i = 0; i < Weights.Count - 1; i++)
         {

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 using ActiveCombat.Core;
 using ActiveCombat.DualWield;
 
@@ -14,6 +16,10 @@ namespace ActiveCombat.Hits;
 /// waits until the blade touches a creature or surface, then hits as the game would, with the game's own targets and
 /// reach. A blade that already touched something hits straight away; one that touches nothing hits as the trail ends,
 /// so a miss in the air keeps the game's reach and timing.
+/// </para>
+/// <para>
+/// The blade keeps hitting for the whole swing (see <see cref="SwingTargets"/>): creatures it touched before the hit
+/// are hit with it, and creatures it touches afterwards, until the trail ends, are hit as it reaches them, each once.
 /// </para>
 /// <para>
 /// Only the local player's melee swings (Horizontal and Vertical attacks), only while the trail is on, and only with a
@@ -36,8 +42,9 @@ internal static class WeaponContact
     private const int Samples = 4;
 
     private static readonly RaycastHit[] CastHits = new RaycastHit[16];
-    private static readonly Hand Left = new();
-    private static readonly Hand Right = new();
+    private static readonly List<Touch> Touches = [];
+    private static readonly Hand Left = new(true);
+    private static readonly Hand Right = new(false);
 
     private static Attack _attack;
     private static bool _tracking;
@@ -45,6 +52,11 @@ internal static class WeaponContact
     private static bool _pending;
     private static bool _releasing;
     private static float _waited;
+
+    /// <summary>A hit of this swing has landed, and the hands it struck with: their blade's touches are follow-ups.</summary>
+    private static bool _struck;
+    private static bool _struckLeft;
+    private static bool _struckRight;
 
     private static bool Enabled => CombatConfig.WeaponContact.Value;
 
@@ -70,11 +82,13 @@ internal static class WeaponContact
 
         _tracking = true;
         _contact = false;
+        _struck = false;
+        SwingTargets.ClearTouches();
         Left.HasPrevious = false;
         Right.HasPrevious = false;
     }
 
-    /// <summary>The weapon trail ended: the swing is over, so a hit still waiting lands now.</summary>
+    /// <summary>The weapon trail ended: the swing is over, so a hit still waiting lands now, and nothing more is hit.</summary>
     public static void OnTrailOff(Character character)
     {
         if (character == null || character != Player.m_localPlayer)
@@ -88,6 +102,8 @@ internal static class WeaponContact
         }
 
         _tracking = false;
+        _struck = false;
+        SwingTargets.ClearTouches();
     }
 
     /// <summary>
@@ -107,9 +123,12 @@ internal static class WeaponContact
             Release(player);
         }
 
+        // The last hit's follow-ups end here: this is a new hit, with targets of its own.
+        _struck = false;
         if (_contact || !Traceable(player))
         {
             _contact = false;
+            BeginStrike(player);
             return true;
         }
 
@@ -132,9 +151,14 @@ internal static class WeaponContact
         }
 
         _tracking = false;
+        _struck = false;
+        SwingTargets.ClearTouches();
     }
 
-    /// <summary>Each frame, after the animation: traces the blade, and lands a waiting hit on contact.</summary>
+    /// <summary>
+    /// Each frame, after the animation: traces the blade, lands a waiting hit on contact, and hits creatures the blade
+    /// reaches after the hit.
+    /// </summary>
     public static void AfterLateUpdate(Player player)
     {
         if (player != Player.m_localPlayer || (!_tracking && !_pending))
@@ -149,9 +173,9 @@ internal static class WeaponContact
             return;
         }
 
-        if (_tracking && Sweep(player))
+        if (_tracking)
         {
-            _contact = true;
+            Trace(player);
         }
 
         if (!_pending)
@@ -175,6 +199,7 @@ internal static class WeaponContact
     {
         _pending = false;
         _contact = false;
+        BeginStrike(player);
         _releasing = true;
         try
         {
@@ -186,12 +211,22 @@ internal static class WeaponContact
         }
     }
 
+    /// <summary>A hit is about to land: note its hands, for the follow-ups after it.</summary>
+    private static void BeginStrike(Player player)
+    {
+        StrikingHands(player, out _struckLeft, out _struckRight);
+        _struck = true;
+        SwingTargets.BeginHit(_attack, Stances.NextHit(player));
+    }
+
     private static void Reset()
     {
         _attack = null;
         _tracking = false;
         _contact = false;
         _pending = false;
+        _struck = false;
+        SwingTargets.Clear();
         Left.HasPrevious = false;
         Right.HasPrevious = false;
     }
@@ -214,41 +249,59 @@ internal static class WeaponContact
         return vis != null && ((left && Left.HasBlade(vis.m_leftItemInstance)) || (right && Right.HasBlade(vis.m_rightItemInstance)));
     }
 
-    private static bool Sweep(Player player)
+    /// <summary>
+    /// Traces the blades of the next hit's hands, and after a hit, of the hands that struck it. A touch by the next
+    /// hit's blade is contact for that hit; a creature touched by a blade that already struck is a follow-up, else it
+    /// waits for the next hit.
+    /// </summary>
+    private static void Trace(Player player)
     {
         VisEquipment vis = player.m_visEquipment;
         if (vis == null)
         {
-            return false;
+            return;
         }
 
-        StrikingHands(player, out bool left, out bool right);
+        StrikingHands(player, out bool nextLeft, out bool nextRight);
+        bool followUps = _struck && SwingTargets.FollowUpsAllowed(_attack);
+        bool left = nextLeft || (followUps && _struckLeft);
+        bool right = nextRight || (followUps && _struckRight);
         int mask = _attack.m_attackType == Attack.AttackType.Vertical ? Attack.m_attackMaskTerrain : Attack.m_attackMask;
-        bool hit = false;
-        if (left)
+
+        Touches.Clear();
+        Left.Sweep(left ? vis.m_leftItemInstance : null, mask, player.transform, Touches);
+        Right.Sweep(right ? vis.m_rightItemInstance : null, mask, player.transform, Touches);
+
+        foreach (Touch touch in Touches)
         {
-            hit |= Left.Sweep(vis.m_leftItemInstance, mask, player.transform);
-        }
-        else
-        {
-            Left.HasPrevious = false;
+            bool next = touch.Left ? nextLeft : nextRight;
+            bool struck = followUps && (touch.Left ? _struckLeft : _struckRight);
+            if (next)
+            {
+                _contact = true;
+            }
+
+            SwingTargets.Touched(touch.Collider, touch.Point, player, struck, next);
         }
 
-        if (right)
+        if (followUps)
         {
-            hit |= Right.Sweep(vis.m_rightItemInstance, mask, player.transform);
+            SwingTargets.HitFollowUps(player);
         }
-        else
-        {
-            Right.HasPrevious = false;
-        }
+    }
 
-        return hit;
+    /// <summary>Something a blade met this frame, and where.</summary>
+    private struct Touch
+    {
+        public Collider Collider;
+        public Vector3 Point;
+        public bool Left;
     }
 
     /// <summary>One hand's weapon: its blade's tip, found once per weapon, and where the blade was last frame.</summary>
-    private sealed class Hand
+    private sealed class Hand(bool left)
     {
+        private readonly bool _left = left;
         private readonly Vector3[] _previous = new Vector3[Samples];
         private GameObject _instance;
         private bool _hasTip;
@@ -262,32 +315,30 @@ internal static class WeaponContact
             return _instance != null && _hasTip;
         }
 
-        /// <summary>Casts each point along the blade from last frame's place to this frame's: true if any met something.</summary>
-        public bool Sweep(GameObject instance, int mask, Transform self)
+        /// <summary>Casts each point along the blade from last frame's place to this frame's, adding what they meet.</summary>
+        public void Sweep(GameObject instance, int mask, Transform self, List<Touch> touches)
         {
-            if (!HasBlade(instance))
+            if (instance == null || !HasBlade(instance))
             {
                 HasPrevious = false;
-                return false;
+                return;
             }
 
             Transform root = instance.transform;
             Vector3 grip = root.position;
             Vector3 tip = root.TransformPoint(_tip);
-            bool hit = false;
             for (int i = 0; i < Samples; i++)
             {
                 Vector3 point = Vector3.Lerp(grip, tip, (i + 1f) / Samples);
-                if (HasPrevious && !hit)
+                if (HasPrevious)
                 {
-                    hit = Cast(_previous[i], point, mask, self);
+                    Cast(_previous[i], point, mask, self, touches);
                 }
 
                 _previous[i] = point;
             }
 
             HasPrevious = true;
-            return hit;
         }
 
         private void Use(GameObject instance)
@@ -343,26 +394,29 @@ internal static class WeaponContact
             }
         }
 
-        private static bool Cast(Vector3 from, Vector3 to, int mask, Transform self)
+        private void Cast(Vector3 from, Vector3 to, int mask, Transform self, List<Touch> touches)
         {
             Vector3 move = to - from;
             float distance = move.magnitude;
             if (distance < 0.001f)
             {
-                return false;
+                return;
             }
 
             int count = Physics.SphereCastNonAlloc(from, BladeRadius, move / distance, CastHits, distance, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                Collider collider = CastHits[i].collider;
-                if (collider != null && !collider.transform.IsChildOf(self))
+                RaycastHit hit = CastHits[i];
+                Collider collider = hit.collider;
+                if (collider == null || collider.transform.IsChildOf(self))
                 {
-                    return true;
+                    continue;
                 }
-            }
 
-            return false;
+                // A cast that starts inside a collider reports no point.
+                Vector3 point = hit.distance <= 0f && hit.point == Vector3.zero ? collider.bounds.ClosestPoint(from) : hit.point;
+                touches.Add(new Touch { Collider = collider, Point = point, Left = _left });
+            }
         }
     }
 }

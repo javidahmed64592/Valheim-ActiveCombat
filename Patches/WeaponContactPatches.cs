@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
+
 using ActiveCombat.Core;
 using ActiveCombat.Hits;
 
@@ -62,5 +67,73 @@ internal static class Player_LateUpdate_WeaponContactPatch
     private static void Postfix(Player __instance)
     {
         WeaponContact.AfterLateUpdate(__instance);
+    }
+}
+
+/// <summary>A follow-up hit leaves out what the game does once per swing, and skips the game's cone of rays.</summary>
+[HarmonyPatch(typeof(Attack), nameof(Attack.DoMeleeAttack))]
+[HarmonyPriority(Priority.First)]
+[Feature(SwingTargets.Feature)]
+internal static class Attack_DoMeleeAttack_SwingTargetsPatch
+{
+    private static void Prefix(Attack __instance, out SwingTargets.FollowUpScope __state)
+    {
+        __state = SwingTargets.BeforeMeleeHit(__instance);
+    }
+
+    private static void Finalizer(SwingTargets.FollowUpScope __state)
+    {
+        __state?.Restore();
+    }
+}
+
+/// <summary>
+/// Hands the game's melee targets to <see cref="SwingTargets.OnTargets"/> before they're hit: the list is passed
+/// along on its way into the loop over it.
+/// </summary>
+[HarmonyPatch(typeof(Attack), nameof(Attack.DoMeleeAttack))]
+[Feature(SwingTargets.Feature)]
+internal static class Attack_DoMeleeAttack_SwingTargetsTranspiler
+{
+    private static readonly MethodInfo Hook = AccessTools.Method(typeof(SwingTargets), nameof(SwingTargets.OnTargets));
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        bool patched = false;
+        foreach (CodeInstruction instruction in instructions)
+        {
+            if (!patched && instruction.operand is MethodInfo method && method.Name == nameof(List<>.GetEnumerator)
+                && method.DeclaringType == typeof(List<Attack.HitPoint>))
+            {
+                // The list is on the stack: hand it and the attack to the hook too, then enumerate it as before.
+                CodeInstruction dup = new(OpCodes.Dup);
+                dup.labels.AddRange(instruction.labels);
+                dup.blocks.AddRange(instruction.blocks);
+                instruction.labels.Clear();
+                instruction.blocks.Clear();
+                yield return dup;
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Call, Hook);
+                patched = true;
+            }
+
+            yield return instruction;
+        }
+
+        if (!patched)
+        {
+            throw new InvalidOperationException(nameof(Attack_DoMeleeAttack_SwingTargetsTranspiler) + " found nothing to patch");
+        }
+    }
+}
+
+/// <summary>A follow-up doesn't pause the swing again: the hit already did.</summary>
+[HarmonyPatch(typeof(Character), nameof(Character.FreezeFrame))]
+[Feature(SwingTargets.Feature)]
+internal static class Character_FreezeFrame_SwingTargetsPatch
+{
+    private static bool Prefix()
+    {
+        return !SwingTargets.SkipFreezeFrame;
     }
 }
