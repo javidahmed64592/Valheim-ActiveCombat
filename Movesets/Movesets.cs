@@ -217,9 +217,6 @@ internal static class Movesets
         }
     }
 
-    /// <summary>The config files other mods' weapon classes live in, so reloading the config reloads them too.</summary>
-    public static IEnumerable<ConfigFile> AddedConfigs => Added.Select(added => added.Config).Distinct();
-
     /// <summary>A weapon of each class other mods added for the test kit, and a second of those that can be dual wielded.</summary>
     public static IEnumerable<string> AddedTestKit()
     {

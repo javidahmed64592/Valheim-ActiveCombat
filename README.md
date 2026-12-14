@@ -90,9 +90,10 @@ Short falls hurt less, and jumping off a ledge no longer counts your jump's heig
 
 Settings are in `BepInEx/config/javidahmed64592.activecombat.cfg`, and every change above can be tuned or turned off.
 Settings marked "(Synced with server)" use the server's values when the server has the mod installed.
+Changes saved to the file apply straight away, in game or on a server; a server sends its synced settings to every player.
 Each moveset and stance attack has its own section, such as `[Moveset.Swords.Sprint]` or `[Stance.TwinBlades.Step1]`, with its animation, damage and stamina.
 
-Console commands for trying them out (devcommands): `activecombat_testkit` gives a weapon of each class plus a second set for dual wielding, `activecombat_anim <animation>` plays any attack animation, and `activecombat_reload` reloads the config.
+Console commands for trying them out (devcommands): `activecombat_testkit` gives a weapon of each class plus a second set for dual wielding and `activecombat_anim <animation>` plays any attack animation.
 
 ## Compatibility
 
