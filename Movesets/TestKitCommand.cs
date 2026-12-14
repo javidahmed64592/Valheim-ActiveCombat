@@ -97,28 +97,6 @@ internal sealed class TestKitCommand : ConsoleCommand
     }
 }
 
-/// <summary>Reloads ActiveCombat's config file, so moveset changes made in it apply without restarting.</summary>
-internal sealed class ReloadConfigCommand(BepInEx.Configuration.ConfigFile config) : ConsoleCommand
-{
-    public override string Name => "activecombat_reload";
-
-    public override string Help => "Reloads ActiveCombat's config file, and those of mods that add weapon classes to it. On a server, synced settings still use the server's values.";
-
-    public override void Run(string[] args)
-    {
-        config.Reload();
-        foreach (BepInEx.Configuration.ConfigFile added in Movesets.AddedConfigs)
-        {
-            if (added != config)
-            {
-                added.Reload();
-            }
-        }
-
-        Console.instance.Print("ActiveCombat config reloaded.");
-    }
-}
-
 /// <summary>
 /// Testing aid: plays any player attack animation with whatever you're holding, without attacking, so animations can
 /// be browsed for a moveset before writing its entry. Needs devcommands.
