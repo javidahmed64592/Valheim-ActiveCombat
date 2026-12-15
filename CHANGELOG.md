@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - **Settings apply live:** saving the config file applies the changes straight away, in game or on a server, without a restart or a command. On a server, synced settings reach every player. The log lists the settings that changed. This replaces `activecombat_reload`, which is gone.
 
