@@ -9,7 +9,7 @@ namespace ActiveCombat.Magic;
 
 /// <summary>
 /// Blood magic staffs (Staff of Protection, Dead Raiser, Spirit Caller, Trollstav and others) cost 40 to 60% of
-/// your current health per cast in vanilla, which leaves mages with no defence. The cost is scaled here (to nothing
+/// your current health per cast in vanilla, which leaves mages with no defence. The cost is scaled here (to half
 /// by default), and the item tooltip's "health use" line is changed to match.
 /// </summary>
 internal static class BloodMagicCost
